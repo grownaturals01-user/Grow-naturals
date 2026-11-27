@@ -2,10 +2,11 @@ import React, { useState } from 'react';
 import { LandscapingProject } from '../../types/landscaping';
 import { calculateQuotationSummary, formatCurrency } from '../../utils/calculations';
 import { PdfQuotationService, PdfServiceOptions, DEFAULT_COMPANY_DETAILS } from '../../services/pdfQuotationService';
+import { AdaptiveModalShell } from '../common/AdaptiveModalShell';
+import { BRAND_LOGO_PATH, BRAND_LOGO_ALT } from '../../utils/brandLogo';
 import {
   X,
   Printer,
-  Sprout,
   Download,
   Loader2,
   Building2,
@@ -21,7 +22,7 @@ import {
   ShieldCheck,
   TreePine,
   Layers,
-  HardHat,
+  User,
   Truck,
   Sparkles,
 } from 'lucide-react';
@@ -104,71 +105,57 @@ Beneficiary: ${branding.bankAccountName}
   const floraTotal = summary.plantsTotal + summary.potsTotal;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-5 overflow-y-auto">
-      <div className="bg-white rounded-2xl max-w-4xl w-full shadow-2xl my-auto text-neutral-900 border border-neutral-200 overflow-hidden flex flex-col max-h-[92vh]">
-        {/* Top Control Bar */}
-        <div className="bg-neutral-900 text-white px-5 py-3.5 flex items-center justify-between flex-wrap gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center shadow-xs">
-              <FileText className="w-4 h-4 text-white" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-bold tracking-tight">Project Quotation PDF Export</span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-semibold">
-                  {quote.quotationNumber}
-                </span>
-              </div>
-              <p className="text-[11px] text-neutral-400">
-                Official contractor PDF with company branding, executive cost breakdown & BOQ
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            {/* View Switcher Tabs */}
-            <div className="bg-neutral-800 p-0.5 rounded-lg flex items-center text-xs">
-              <button
-                onClick={() => setActiveTab('preview')}
-                className={`flex items-center gap-1.5 px-3 py-1 rounded-md font-semibold transition-all ${
-                  activeTab === 'preview'
-                    ? 'bg-emerald-700 text-white shadow-xs'
-                    : 'text-neutral-400 hover:text-white'
-                }`}
-              >
-                <Eye className="w-3.5 h-3.5" />
-                <span>Document Preview</span>
-              </button>
-              <button
-                onClick={() => setActiveTab('branding')}
-                className={`flex items-center gap-1.5 px-3 py-1 rounded-md font-semibold transition-all ${
-                  activeTab === 'branding'
-                    ? 'bg-emerald-700 text-white shadow-xs'
-                    : 'text-neutral-400 hover:text-white'
-                }`}
-              >
-                <Settings className="w-3.5 h-3.5" />
-                <span>Custom Branding</span>
-              </button>
-            </div>
-
-            <button
-              onClick={onClose}
-              className="p-1.5 text-neutral-400 hover:text-white hover:bg-neutral-800 rounded-lg transition-colors ml-1"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
+    <AdaptiveModalShell
+      isOpen={true}
+      onClose={onClose}
+      title="Project Quotation"
+      subtitle="Official contractor PDF with company branding, cost breakdown & BOQ"
+      badge={
+        <span className="text-xs font-mono px-2.5 py-0.5 rounded-full bg-[#E2F2E8] border border-[#CBE4D4] text-[#185437] font-semibold">
+          {quote.quotationNumber}
+        </span>
+      }
+      icon={<FileText className="w-5 h-5 text-[#143D2B]" />}
+      headerExtras={
+        <div className="bg-[#F7F3EC] border border-[#EFE9DF] p-1 rounded-full flex items-center text-xs">
+          <button
+            onClick={() => setActiveTab('preview')}
+            className={`flex items-center gap-1.5 px-3 py-1 rounded-full font-semibold transition-all cursor-pointer ${
+              activeTab === 'preview'
+                ? 'bg-black text-white shadow-xs'
+                : 'text-[#5C6661] hover:text-[#1E2522]'
+            }`}
+          >
+            <Eye className="w-3.5 h-3.5" />
+            <span>Preview</span>
+          </button>
+          <button
+            onClick={() => setActiveTab('branding')}
+            className={`flex items-center gap-1.5 px-3 py-1 rounded-full font-semibold transition-all cursor-pointer ${
+              activeTab === 'branding'
+                ? 'bg-black text-white shadow-xs'
+                : 'text-[#5C6661] hover:text-[#1E2522]'
+            }`}
+          >
+            <Settings className="w-3.5 h-3.5" />
+            <span>Custom Branding</span>
+          </button>
         </div>
+      }
+      defaultMode="popup"
+      extendPopupWidth="max-w-6xl xl:max-w-7xl 2xl:max-w-[1440px]"
+      extendSidebarWidth="w-full sm:w-[860px] lg:w-[1000px] xl:w-[1140px] max-w-[96vw]"
+      bodyClassName="flex flex-col flex-1"
+    >
 
         {/* Secondary Action Bar: Download & Share Actions */}
-        <div className="bg-neutral-50 border-b border-neutral-200 px-5 py-2.5 flex items-center justify-between flex-wrap gap-2 text-xs">
-          <div className="flex items-center gap-2 text-neutral-600">
-            <span className="font-semibold text-neutral-800">{project.title}</span>
+        <div className="bg-[#FAF8F4] border-b border-[#EAE5DC] px-5 py-2.5 flex items-center justify-between flex-wrap gap-2 text-xs">
+          <div className="flex items-center gap-2 text-[#5C6661]">
+            <span className="font-semibold text-[#1E2522]">{project.title}</span>
             <span>·</span>
             <span>{client.clientName}</span>
             <span>·</span>
-            <span className="font-bold text-emerald-800 font-mono">
+            <span className="font-bold text-[#143D2B] font-mono tabular-nums">
               Total: {formatCurrency(summary.totalQuotation, currency)}
             </span>
           </div>
@@ -176,32 +163,32 @@ Beneficiary: ${branding.bankAccountName}
           <div className="flex items-center gap-2">
             <button
               onClick={handleCopySummary}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-neutral-700 bg-white hover:bg-neutral-100 border border-neutral-300 rounded-lg transition-colors shadow-2xs"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#1E2522] bg-white hover:bg-[#F7F3EC] border border-[#EAE5DC] rounded-full transition-colors shadow-2xs cursor-pointer"
               title="Copy text summary for WhatsApp or email"
             >
-              {copiedSummary ? <Check className="w-3.5 h-3.5 text-emerald-700" /> : <Copy className="w-3.5 h-3.5 text-neutral-500" />}
+              {copiedSummary ? <Check className="w-3.5 h-3.5 text-[#185437]" /> : <Copy className="w-3.5 h-3.5 text-[#5C6661]" />}
               <span>{copiedSummary ? 'Copied to Clipboard!' : 'Copy Summary'}</span>
             </button>
 
             <button
               onClick={handlePrint}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-neutral-700 bg-white hover:bg-neutral-100 border border-neutral-300 rounded-lg transition-colors shadow-2xs"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#1E2522] bg-white hover:bg-[#F7F3EC] border border-[#EAE5DC] rounded-full transition-colors shadow-2xs cursor-pointer"
               title="Print document directly"
             >
-              <Printer className="w-3.5 h-3.5 text-neutral-500" />
+              <Printer className="w-3.5 h-3.5 text-[#5C6661]" />
               <span>Print View</span>
             </button>
 
             <button
               onClick={handleDownloadPdf}
               disabled={isGeneratingPdf}
-              className="flex items-center gap-1.5 px-4 py-1.5 text-xs font-bold text-white bg-gradient-to-r from-emerald-800 to-teal-800 hover:from-emerald-900 hover:to-teal-900 rounded-lg transition-all shadow-xs disabled:opacity-50 hover:scale-[1.01]"
+              className="flex items-center gap-1.5 px-4 py-1.5 text-xs font-bold text-white bg-black hover:bg-[#1E1E1E] rounded-full transition-all shadow-xs disabled:opacity-50 cursor-pointer"
               title="Export formatted PDF with company branding and cost breakdowns"
             >
               {isGeneratingPdf ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#A7E3BF]" />
               ) : (
-                <Download className="w-3.5 h-3.5" />
+                <Download className="w-3.5 h-3.5 text-[#A7E3BF]" />
               )}
               <span>{isGeneratingPdf ? 'Generating PDF...' : 'Download Formatted PDF'}</span>
             </button>
@@ -390,9 +377,13 @@ Beneficiary: ${branding.bankAccountName}
               {/* Document Banner */}
               <div className="bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-950 text-white p-6 relative">
                 <div className="flex justify-between items-start gap-4">
-                  <div className="flex items-start gap-3">
-                    <div className="w-12 h-12 rounded-xl bg-emerald-800 border border-amber-400/60 flex items-center justify-center shrink-0 shadow-md">
-                      <Sprout className="w-6 h-6 text-emerald-200" />
+                  <div className="flex items-start gap-3.5">
+                    <div className="bg-white rounded-xl px-2.5 py-1.5 border border-amber-400/50 flex items-center justify-center shrink-0 shadow-md">
+                      <img
+                        src={BRAND_LOGO_PATH}
+                        alt={BRAND_LOGO_ALT}
+                        className="h-9 w-auto object-contain"
+                      />
                     </div>
                     <div>
                       <h2 className="text-xl font-extrabold tracking-tight text-white">
@@ -512,7 +503,7 @@ Beneficiary: ${branding.bankAccountName}
                     <div className="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 space-y-1">
                       <div className="flex items-center justify-between text-[11px] text-emerald-900 font-semibold">
                         <span className="flex items-center gap-1">
-                          <HardHat className="w-3.5 h-3.5 text-emerald-700" />
+                          <User className="w-3.5 h-3.5 text-emerald-700" />
                           Labour & Trades
                         </span>
                         <span>{Math.round((summary.labourTotal / totalSub) * 100)}%</span>
@@ -544,16 +535,16 @@ Beneficiary: ${branding.bankAccountName}
                   <h4 className="font-bold text-neutral-900 text-xs uppercase tracking-wider mb-2">
                     Itemized Bill of Quantities (BOQ)
                   </h4>
-                  <div className="border border-neutral-200 rounded-xl overflow-hidden shadow-2xs">
-                    <table className="w-full text-left text-[11px]">
+                  <div className="border border-neutral-200 rounded-xl overflow-x-auto no-scrollbar print:overflow-visible shadow-2xs">
+                    <table className="w-full min-w-[600px] print:min-w-0 text-left text-[11px]">
                       <thead className="bg-emerald-950 text-white font-bold">
                         <tr>
                           <th className="py-2.5 px-3 w-8 text-center">#</th>
                           <th className="py-2.5 px-3">Description & Technical Spec</th>
-                          <th className="py-2.5 px-3">Category</th>
-                          <th className="py-2.5 px-3 text-right">Qty</th>
-                          <th className="py-2.5 px-3 text-right">Rate ({currency})</th>
-                          <th className="py-2.5 px-3 text-right">Total ({currency})</th>
+                          <th className="py-2.5 px-3 whitespace-nowrap">Category</th>
+                          <th className="py-2.5 px-3 text-right whitespace-nowrap">Qty</th>
+                          <th className="py-2.5 px-3 text-right whitespace-nowrap">Rate ({currency})</th>
+                          <th className="py-2.5 px-3 text-right whitespace-nowrap">Total ({currency})</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-neutral-200 bg-white">
@@ -678,7 +669,6 @@ Beneficiary: ${branding.bankAccountName}
             </div>
           )}
         </div>
-      </div>
-    </div>
+    </AdaptiveModalShell>
   );
 };

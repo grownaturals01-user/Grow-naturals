@@ -19,7 +19,8 @@ import {
   MapPin,
   RotateCcw,
   Tag,
-  PauseCircle
+  PauseCircle,
+  ExternalLink
 } from 'lucide-react';
 import '../styles/projects-list.css';
 
@@ -92,7 +93,16 @@ export const ProjectsList: React.FC = () => {
           </p>
         </div>
 
-        <div>
+        <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+          <a
+            href="http://localhost:3000"
+            target="_blank"
+            rel="noreferrer"
+            className="btn btn-outline-success btn-sm"
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '8px 14px', borderRadius: '8px', fontWeight: 600, fontSize: '0.85rem' }}
+          >
+            <ExternalLink size={15} /> Landscaping Suite (Port 3000)
+          </a>
           <Link to="/projects/new" className="proj-btn-new">
             <Plus size={16} /> New Project
           </Link>

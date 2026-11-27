@@ -23,6 +23,9 @@ import {
   CalendarDays,
   List,
 } from 'lucide-react';
+import { AdaptiveModalShell } from '../common/AdaptiveModalShell';
+import { HeaderStyleDropdown } from '../common/HeaderStyleDropdown';
+import { DELETE_PILL_BUTTON_BASE } from '../common/ActionIconButtons';
 
 interface SiteVisitsCalendarViewProps {
   project: LandscapingProject;
@@ -49,6 +52,7 @@ export const SiteVisitsCalendarView: React.FC<SiteVisitsCalendarViewProps> = ({ 
   // Modal states
   const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false);
   const [selectedAppointment, setSelectedAppointment] = useState<SiteVisitAppointment | null>(null);
+  const [deleteConfirmAppt, setDeleteConfirmAppt] = useState<SiteVisitAppointment | null>(null);
 
   // Form states
   const [formData, setFormData] = useState<Partial<SiteVisitAppointment>>({
@@ -315,35 +319,36 @@ export const SiteVisitsCalendarView: React.FC<SiteVisitsCalendarViewProps> = ({ 
           </h3>
         </div>
 
-        {/* Filter controls */}
+        {/* Filter controls styled like Header */}
         <div className="flex items-center gap-2 flex-wrap">
-          <div className="flex items-center gap-1.5 bg-neutral-50 border border-neutral-200 px-2.5 py-1 rounded-xl text-xs text-neutral-600">
-            <Filter className="w-3.5 h-3.5 text-neutral-400" />
-            <select
-              value={typeFilter}
-              onChange={e => setTypeFilter(e.target.value)}
-              className="bg-transparent text-xs text-neutral-800 font-medium focus:outline-none cursor-pointer"
-            >
-              <option value="all">All Appointment Types</option>
-              {APPOINTMENT_TYPES.map(t => (
-                <option key={t} value={t}>{t}</option>
-              ))}
-            </select>
-          </div>
+          <HeaderStyleDropdown
+            label="Type"
+            icon={<Filter className="w-3.5 h-3.5" />}
+            title="Appointment Type"
+            value={typeFilter}
+            onChange={val => setTypeFilter(val)}
+            options={[
+              { value: 'all', label: 'All Appointment Types' },
+              ...APPOINTMENT_TYPES.map(t => ({ value: t, label: t })),
+            ]}
+            size="sm"
+          />
 
-          <div className="flex items-center gap-1.5 bg-neutral-50 border border-neutral-200 px-2.5 py-1 rounded-xl text-xs text-neutral-600">
-            <select
-              value={statusFilter}
-              onChange={e => setStatusFilter(e.target.value)}
-              className="bg-transparent text-xs text-neutral-800 font-medium focus:outline-none cursor-pointer"
-            >
-              <option value="all">All Statuses</option>
-              <option value="Scheduled">Scheduled</option>
-              <option value="Confirmed">Confirmed</option>
-              <option value="Completed">Completed</option>
-              <option value="Rescheduled">Rescheduled</option>
-            </select>
-          </div>
+          <HeaderStyleDropdown
+            label="Status"
+            icon={<CheckCircle2 className="w-3.5 h-3.5" />}
+            title="Appointment Status"
+            value={statusFilter}
+            onChange={val => setStatusFilter(val)}
+            options={[
+              { value: 'all', label: 'All Statuses' },
+              { value: 'Scheduled', label: 'Scheduled' },
+              { value: 'Confirmed', label: 'Confirmed' },
+              { value: 'Completed', label: 'Completed' },
+              { value: 'Rescheduled', label: 'Rescheduled' },
+            ]}
+            size="sm"
+          />
         </div>
       </div>
 
@@ -537,99 +542,137 @@ export const SiteVisitsCalendarView: React.FC<SiteVisitsCalendarViewProps> = ({ 
         </div>
       )}
 
-      {/* 4. Schedule / Edit Appointment Modal */}
+      {/* 4. Schedule / Edit Appointment Centered Popup Modal */}
       {isScheduleModalOpen && (
-        <div className="fixed inset-0 z-50 bg-neutral-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl max-w-lg w-full border border-neutral-200 shadow-2xl p-5 sm:p-6 my-8 animate-scale-in">
-            <div className="flex items-center justify-between pb-3 border-b border-neutral-100">
-              <div className="flex items-center gap-2 text-neutral-900 font-bold text-base">
-                <CalendarIcon className="w-5 h-5 text-emerald-700" />
-                <span>{selectedAppointment ? 'Edit Site Visit Appointment' : 'Schedule New Site Assessment'}</span>
+        <AdaptiveModalShell
+          isOpen={isScheduleModalOpen}
+          onClose={() => setIsScheduleModalOpen(false)}
+          title={selectedAppointment ? 'Edit Site Visit' : 'Schedule Site Visit'}
+          subtitle={`Date, engineer, and checklist for ${project.title}`}
+          icon={<CalendarIcon className="w-5 h-5 text-[#0d4777]" />}
+          defaultMode="popup"
+          popupWidth="max-w-2xl"
+          footer={
+            <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3 w-full">
+              {selectedAppointment ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDeleteConfirmAppt(selectedAppointment);
+                    setIsScheduleModalOpen(false);
+                  }}
+                  className={`px-3.5 py-2 text-xs ${DELETE_PILL_BUTTON_BASE}`}
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Delete Appointment</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setIsScheduleModalOpen(false)}
+                  className="px-4 py-2.5 rounded-full font-bold text-xs text-[#5C6661] hover:text-[#1E2522] bg-[#FAF8F4] hover:bg-[#F7F3EC] border border-[#EAE5DC] transition-all text-center cursor-pointer"
+                >
+                  Cancel
+                </button>
+              )}
+
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                {selectedAppointment && (
+                  <button
+                    type="button"
+                    onClick={() => setIsScheduleModalOpen(false)}
+                    className="px-4 py-2.5 rounded-full font-bold text-xs text-[#5C6661] hover:text-[#1E2522] bg-[#FAF8F4] hover:bg-[#F7F3EC] border border-[#EAE5DC] transition-all text-center cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                )}
+                <button
+                  type="submit"
+                  form="site-visit-form"
+                  className="px-6 py-2.5 rounded-full font-bold text-xs text-white bg-black hover:bg-[#1E1E1E] transition-all shadow-sm text-center cursor-pointer"
+                >
+                  {selectedAppointment ? 'Save Changes' : 'Confirm Visit'}
+                </button>
               </div>
-              <button
-                onClick={() => setIsScheduleModalOpen(false)}
-                className="p-1 text-neutral-400 hover:text-neutral-700 rounded-lg"
-              >
-                <X className="w-5 h-5" />
-              </button>
+            </div>
+          }
+        >
+          <form id="site-visit-form" onSubmit={handleSaveAppointment} className="space-y-4 text-xs">
+            <div>
+              <label className="block text-xs font-bold text-neutral-700 mb-1">
+                Appointment Title *
+              </label>
+              <input
+                type="text"
+                required
+                placeholder="e.g. Boundary Laser Level Survey & Soil Core Test"
+                value={formData.title || ''}
+                onChange={e => setFormData({ ...formData, title: e.target.value })}
+                className="w-full text-xs border border-[#EAE5DC] rounded-xl px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-[#143D2B]/20 focus:border-[#143D2B]"
+              />
             </div>
 
-            <form onSubmit={handleSaveAppointment} className="space-y-4 mt-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-bold text-neutral-700 mb-1">
-                  Appointment Title *
+                  Date *
+                </label>
+                <input
+                  type="date"
+                  required
+                  value={formData.date || ''}
+                  onChange={e => setFormData({ ...formData, date: e.target.value })}
+                  className="w-full text-xs border border-[#EAE5DC] rounded-xl px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-[#143D2B]/20 focus:border-[#143D2B]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-neutral-700 mb-1">
+                  Time *
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Boundary Laser Level Survey & Soil Core Test"
-                  value={formData.title || ''}
-                  onChange={e => setFormData({ ...formData, title: e.target.value })}
-                  className="w-full text-xs border border-neutral-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700"
+                  placeholder="e.g. 10:30 AM"
+                  value={formData.time || ''}
+                  onChange={e => setFormData({ ...formData, time: e.target.value })}
+                  className="w-full text-xs border border-[#EAE5DC] rounded-xl px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-[#143D2B]/20 focus:border-[#143D2B]"
                 />
               </div>
+            </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-neutral-700 mb-1">
-                    Date *
-                  </label>
-                  <input
-                    type="date"
-                    required
-                    value={formData.date || ''}
-                    onChange={e => setFormData({ ...formData, date: e.target.value })}
-                    className="w-full text-xs border border-neutral-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-neutral-700 mb-1">
-                    Time *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. 10:30 AM"
-                    value={formData.time || ''}
-                    onChange={e => setFormData({ ...formData, time: e.target.value })}
-                    className="w-full text-xs border border-neutral-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700"
-                  />
-                </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-bold text-neutral-700 mb-1">
+                  Assessment Type
+                </label>
+                <select
+                  value={formData.type || 'Initial Site Survey'}
+                  onChange={e => setFormData({ ...formData, type: e.target.value as any })}
+                  className="w-full text-xs border border-[#EAE5DC] rounded-xl px-3 py-2 bg-[#FAF8F4] font-semibold text-[#1E2522]"
+                >
+                  {APPOINTMENT_TYPES.map(t => (
+                    <option key={t} value={t}>{t}</option>
+                  ))}
+                </select>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-neutral-700 mb-1">
-                    Assessment Type
-                  </label>
-                  <select
-                    value={formData.type || 'Initial Site Survey'}
-                    onChange={e => setFormData({ ...formData, type: e.target.value as any })}
-                    className="w-full text-xs border border-neutral-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700 bg-white"
-                  >
-                    {APPOINTMENT_TYPES.map(t => (
-                      <option key={t} value={t}>{t}</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-neutral-700 mb-1">
-                    Status
-                  </label>
-                  <select
-                    value={formData.status || 'Scheduled'}
-                    onChange={e => setFormData({ ...formData, status: e.target.value as any })}
-                    className="w-full text-xs border border-neutral-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700 bg-white"
-                  >
-                    <option value="Scheduled">Scheduled</option>
-                    <option value="Confirmed">Confirmed</option>
-                    <option value="Completed">Completed</option>
-                    <option value="Rescheduled">Rescheduled</option>
-                  </select>
-                </div>
+              <div>
+                <label className="block text-xs font-bold text-neutral-700 mb-1">
+                  Status
+                </label>
+                <select
+                  value={formData.status || 'Scheduled'}
+                  onChange={e => setFormData({ ...formData, status: e.target.value as any })}
+                  className="w-full text-xs border border-[#EAE5DC] rounded-xl px-3 py-2 bg-[#FAF8F4] font-semibold text-[#1E2522]"
+                >
+                  <option value="Scheduled">Scheduled</option>
+                  <option value="Confirmed">Confirmed</option>
+                  <option value="Completed">Completed</option>
+                  <option value="Rescheduled">Rescheduled</option>
+                </select>
               </div>
+            </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
@@ -685,44 +728,46 @@ export const SiteVisitsCalendarView: React.FC<SiteVisitsCalendarViewProps> = ({ 
                 />
               </div>
 
-              <div className="flex items-center justify-between pt-3 border-t border-neutral-100">
-                {selectedAppointment ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (confirm('Delete this site appointment?')) {
-                        deleteSiteVisitAppointment(project.id, selectedAppointment.id);
-                        setIsScheduleModalOpen(false);
-                      }
-                    }}
-                    className="text-xs font-semibold text-rose-600 hover:text-rose-800 flex items-center gap-1"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                    <span>Delete</span>
-                  </button>
-                ) : (
-                  <span />
-                )}
+          </form>
+        </AdaptiveModalShell>
+      )}
 
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setIsScheduleModalOpen(false)}
-                    className="px-4 py-2 text-xs font-semibold text-neutral-600 hover:bg-neutral-100 rounded-xl"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    className="px-5 py-2 text-xs font-bold text-white bg-emerald-800 hover:bg-emerald-900 rounded-xl transition-all shadow-xs"
-                  >
-                    {selectedAppointment ? 'Save Changes' : 'Confirm Appointment'}
-                  </button>
-                </div>
-              </div>
-            </form>
+      {/* Delete Appointment Confirmation Modal */}
+      {deleteConfirmAppt && (
+        <AdaptiveModalShell
+          isOpen={!!deleteConfirmAppt}
+          onClose={() => setDeleteConfirmAppt(null)}
+          title="Delete Site Appointment"
+          subtitle="Are you sure you want to remove this scheduled site visit?"
+          icon={<Trash2 className="w-5 h-5 text-rose-700" />}
+          defaultMode="popup"
+          popupWidth="max-w-md"
+        >
+          <div className="space-y-4 text-xs text-neutral-600">
+            <p>
+              This will permanently remove <strong>{deleteConfirmAppt.title}</strong> ({deleteConfirmAppt.date}) from the site visit calendar.
+            </p>
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-neutral-100">
+              <button
+                type="button"
+                onClick={() => setDeleteConfirmAppt(null)}
+                className="px-4 py-2 rounded-full font-bold text-neutral-600 hover:bg-neutral-100 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  deleteSiteVisitAppointment(project.id, deleteConfirmAppt.id);
+                  setDeleteConfirmAppt(null);
+                }}
+                className="px-5 py-2 rounded-full font-bold bg-rose-600 hover:bg-rose-700 text-white cursor-pointer"
+              >
+                Confirm Delete
+              </button>
+            </div>
           </div>
-        </div>
+        </AdaptiveModalShell>
       )}
     </div>
   );

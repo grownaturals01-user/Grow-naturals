@@ -2,537 +2,537 @@
 import { Route, Navigate } from "react-router-dom";
 import { lazy } from "react";
 import { all_routes } from "./all_routes";
-import { Units } from "../feature-module/inventory/units";
-import StoreList from "../feature-module/people/store-list";
-import Warehouse from "../feature-module/people/warehouse";
+import { Units } from "../features/inventory/units";
+import StoreList from "../features/people/store-list";
+import Warehouse from "../features/people/warehouse";
 
-import Apexchart from "../feature-module/uiinterface/charts/apexcharts";
-import ChartJs from "../feature-module/uiinterface/charts/chartjs";
-import FloatingLabel from "../feature-module/uiinterface/forms/formelements/layouts/floating-label";
-import FormHorizontal from "../feature-module/uiinterface/forms/formelements/layouts/form-horizontal";
-import FormSelect2 from "../feature-module/uiinterface/forms/formelements/layouts/form-select2";
-import FormValidation from "../feature-module/uiinterface/forms/formelements/layouts/form-validation";
-import FormVertical from "../feature-module/uiinterface/forms/formelements/layouts/form-vertical";
-import FormBasicInputs from "../feature-module/uiinterface/forms/formelements/basic-inputs";
-import CheckboxRadios from "../feature-module/uiinterface/forms/formelements/checkbox-radios";
-import FileUpload from "../feature-module/uiinterface/forms/formelements/fileupload";
+import Apexchart from "../features/uiinterface/charts/apexcharts";
+import ChartJs from "../features/uiinterface/charts/chartjs";
+import FloatingLabel from "../features/uiinterface/forms/formelements/layouts/floating-label";
+import FormHorizontal from "../features/uiinterface/forms/formelements/layouts/form-horizontal";
+import FormSelect2 from "../features/uiinterface/forms/formelements/layouts/form-select2";
+import FormValidation from "../features/uiinterface/forms/formelements/layouts/form-validation";
+import FormVertical from "../features/uiinterface/forms/formelements/layouts/form-vertical";
+import FormBasicInputs from "../features/uiinterface/forms/formelements/basic-inputs";
+import CheckboxRadios from "../features/uiinterface/forms/formelements/checkbox-radios";
+import FileUpload from "../features/uiinterface/forms/formelements/fileupload";
 
-import FormSelect from "../feature-module/uiinterface/forms/formelements/form-select";
-import FormWizard from "../feature-module/uiinterface/forms/formelements/form-wizard";
-import FormPikers from "../feature-module/uiinterface/forms/formelements/formpickers";
-import GridGutters from "../feature-module/uiinterface/forms/formelements/grid-gutters";
-import InputGroup from "../feature-module/uiinterface/forms/formelements/input-group";
-import BootstrapIcons from "../feature-module/uiinterface/icons/bootstrapicons";
-import FlagIcons from "../feature-module/uiinterface/icons/flagicons";
-import FontawesomeIcons from "../feature-module/uiinterface/icons/fontawesome";
-import MaterialIcons from "../feature-module/uiinterface/icons/materialicon";
-import PE7Icons from "../feature-module/uiinterface/icons/pe7icons";
-import RemixIcons from "../feature-module/uiinterface/icons/remixIcons";
-import TablerIcon from "../feature-module/uiinterface/icons/tablericon";
-import ThemifyIcons from "../feature-module/uiinterface/icons/themify";
-import TypiconIcons from "../feature-module/uiinterface/icons/typicons";
-import DataTables from "../feature-module/uiinterface/table/data-tables";
-import TablesBasic from "../feature-module/uiinterface/table/tables-basic";
-import Pos from "../feature-module/pos/pos";
-import Accordion from "../feature-module/uiinterface/accordion";
-import Scrollbar from "../feature-module/uiinterface/advancedui/scrollbar";
-import Links from "../feature-module/uiinterface/links";
-import ListGroup from "../feature-module/uiinterface/listGroup";
+import FormSelect from "../features/uiinterface/forms/formelements/form-select";
+import FormWizard from "../features/uiinterface/forms/formelements/form-wizard";
+import FormPikers from "../features/uiinterface/forms/formelements/formpickers";
+import GridGutters from "../features/uiinterface/forms/formelements/grid-gutters";
+import InputGroup from "../features/uiinterface/forms/formelements/input-group";
+import BootstrapIcons from "../features/uiinterface/icons/bootstrapicons";
+import FlagIcons from "../features/uiinterface/icons/flagicons";
+import FontawesomeIcons from "../features/uiinterface/icons/fontawesome";
+import MaterialIcons from "../features/uiinterface/icons/materialicon";
+import PE7Icons from "../features/uiinterface/icons/pe7icons";
+import RemixIcons from "../features/uiinterface/icons/remixIcons";
+import TablerIcon from "../features/uiinterface/icons/tablericon";
+import ThemifyIcons from "../features/uiinterface/icons/themify";
+import TypiconIcons from "../features/uiinterface/icons/typicons";
+import DataTables from "../features/uiinterface/table/data-tables";
+import TablesBasic from "../features/uiinterface/table/tables-basic";
+import Pos from "../features/pos/pos";
+import Accordion from "../features/uiinterface/accordion";
+import Scrollbar from "../features/uiinterface/advancedui/scrollbar";
+import Links from "../features/uiinterface/links";
+import ListGroup from "../features/uiinterface/listGroup";
 
 
 
 
 const ProductList = lazy(
-  () => import("../feature-module/inventory/productlist")
+  () => import("../features/inventory/productlist")
 );
-const Dashboard = lazy(() => import("../feature-module/dashboard/Dashboard"));
-const AddProduct = lazy(() => import("../feature-module/inventory/addproduct"));
+const Dashboard = lazy(() => import("../features/dashboard/Dashboard"));
+const AddProduct = lazy(() => import("../features/inventory/addproduct"));
 const SalesDashbaord = lazy(
-  () => import("../feature-module/dashboard/salesdashbaord")
+  () => import("../features/dashboard/salesdashbaord")
 );
-const BrandList = lazy(() => import("../feature-module/inventory/brandlist"));
+const BrandList = lazy(() => import("../features/inventory/brandlist"));
 const VariantAttributes = lazy(
-  () => import("../feature-module/inventory/variantattributes")
+  () => import("../features/inventory/variantattributes")
 );
 const DamageTracking = lazy(
-  () => import("../feature-module/inventory/damagetracking")
+  () => import("../features/inventory/damagetracking")
 );
-const Warranty = lazy(() => import("../feature-module/inventory/warranty"));
+const Warranty = lazy(() => import("../features/inventory/warranty"));
 const PrintBarcode = lazy(
-  () => import("../feature-module/inventory/printbarcode")
+  () => import("../features/inventory/printbarcode")
 );
 const DepartmentGrid = lazy(
-  () => import("../feature-module/hrm/departmentgrid")
+  () => import("../features/hrm/departmentgrid")
 );
 const DepartmentList = lazy(
-  () => import("../feature-module/hrm/departmentlist")
+  () => import("../features/hrm/departmentlist")
 );
-const Designation = lazy(() => import("../feature-module/hrm/designation"));
-const Shift = lazy(() => import("../feature-module/hrm/shift"));
+const Designation = lazy(() => import("../features/hrm/designation"));
+const Shift = lazy(() => import("../features/hrm/shift"));
 const AttendanceEmployee = lazy(
-  () => import("../feature-module/hrm/attendance-employee")
+  () => import("../features/hrm/attendance-employee")
 );
-const Chats = lazy(() => import("../feature-module/application/chat"));
+const Chats = lazy(() => import("../features/application/chat"));
 const ExpensesList = lazy(
-  () => import("../feature-module/finance-accounts/expenseslist")
+  () => import("../features/finance-accounts/expenseslist")
 );
 const ExpenseCategory = lazy(
-  () => import("../feature-module/finance-accounts/expensecategory")
+  () => import("../features/finance-accounts/expensecategory")
 );
 const ExpiredProduct = lazy(
-  () => import("../feature-module/inventory/expiredproduct")
+  () => import("../features/inventory/expiredproduct")
 );
-const LowStock = lazy(() => import("../feature-module/inventory/lowstock"));
+const LowStock = lazy(() => import("../features/inventory/lowstock"));
 const CategoryList = lazy(
-  () => import("../feature-module/inventory/categorylist")
+  () => import("../features/inventory/categorylist")
 );
 const SubCategories = lazy(
-  () => import("../feature-module/inventory/subcategories")
+  () => import("../features/inventory/subcategories")
 );
 const EditProduct = lazy(
-  () => import("../feature-module/inventory/editproduct")
+  () => import("../features/inventory/editproduct")
 );
-const Videocall = lazy(() => import("../feature-module/application/videocall"));
-const Audiocall = lazy(() => import("../feature-module/application/audiocall"));
-const Email = lazy(() => import("../feature-module/application/email"));
+const Videocall = lazy(() => import("../features/application/videocall"));
+const Audiocall = lazy(() => import("../features/application/audiocall"));
+const Email = lazy(() => import("../features/application/email"));
 const Callhistory = lazy(
-  () => import("../feature-module/application/callhistory")
+  () => import("../features/application/callhistory")
 );
-const QRcode = lazy(() => import("../feature-module/inventory/qrcode"));
+const QRcode = lazy(() => import("../features/inventory/qrcode"));
 const PurchasesList = lazy(
-  () => import("../feature-module/purchases/purchase-list")
+  () => import("../features/purchases/purchase-list")
 );
 const PurchaseOrderReport = lazy(
-  () => import("../feature-module/purchases/purchase-order-report")
+  () => import("../features/purchases/purchase-order-report")
 );
 const PurchaseReturns = lazy(
-  () => import("../feature-module/purchases/purchase-returns")
+  () => import("../features/purchases/purchase-returns")
 );
 const Appearance = lazy(
-  () => import("../feature-module/settings/websitesettings/appearance")
+  () => import("../features/settings/websitesettings/appearance")
 );
 const SocialAuthentication = lazy(
   () =>
-    import("../feature-module/settings/websitesettings/socialauthentication")
+    import("../features/settings/websitesettings/socialauthentication")
 );
 const LanguageSettings = lazy(
-  () => import("../feature-module/settings/websitesettings/languagesettings")
+  () => import("../features/settings/websitesettings/languagesettings")
 );
 const InvoiceSettings = lazy(
-  () => import("../feature-module/settings/appsetting/invoicesettings")
+  () => import("../features/settings/appsetting/invoicesettings")
 );
 const PrinterSettings = lazy(
-  () => import("../feature-module/settings/appsetting/printersettings")
+  () => import("../features/settings/appsetting/printersettings")
 );
 const PosSettings = lazy(
-  () => import("../feature-module/settings/websitesettings/possettings")
+  () => import("../features/settings/websitesettings/possettings")
 );
 const CustomFields = lazy(
-  () => import("../feature-module/settings/websitesettings/customfields")
+  () => import("../features/settings/websitesettings/customfields")
 );
 const EmailSettings = lazy(
-  () => import("../feature-module/settings/systemsettings/emailsettings")
+  () => import("../features/settings/systemsettings/emailsettings")
 );
 const SmsGateway = lazy(
-  () => import("../feature-module/settings/systemsettings/smsgateway")
+  () => import("../features/settings/systemsettings/smsgateway")
 );
 const OtpSettings = lazy(
-  () => import("../feature-module/settings/systemsettings/otpsettings")
+  () => import("../features/settings/systemsettings/otpsettings")
 );
 const GdprSettings = lazy(
-  () => import("../feature-module/settings/systemsettings/gdprsettings")
+  () => import("../features/settings/systemsettings/gdprsettings")
 );
 const PaymentGateway = lazy(
-  () => import("../feature-module/settings/financialsettings/paymentgateway")
+  () => import("../features/settings/financialsettings/paymentgateway")
 );
 const BankSetting = lazy(
-  () => import("../feature-module/settings/financialsettings/banksetting")
+  () => import("../features/settings/financialsettings/banksetting")
 );
-const Customers = lazy(() => import("../feature-module/people/customers"));
-const Suppliers = lazy(() => import("../feature-module/people/suppliers"));
-const Managestock = lazy(() => import("../feature-module/stock/manage-stock"));
+const Customers = lazy(() => import("../features/people/customers"));
+const Suppliers = lazy(() => import("../features/people/suppliers"));
+const Managestock = lazy(() => import("../features/stock/manage-stock"));
 const StockAdjustment = lazy(
-  () => import("../feature-module/stock/stock-adjustment")
+  () => import("../features/stock/stock-adjustment")
 );
 const StockTransfer = lazy(
-  () => import("../feature-module/stock/stock-transfer")
+  () => import("../features/stock/stock-transfer")
 );
-const SalesReport = lazy(() => import("../feature-module/Reports/salesreport"));
+const SalesReport = lazy(() => import("../features/Reports/salesreport"));
 const PurchaseReport = lazy(
-  () => import("../feature-module/Reports/purchasereport")
+  () => import("../features/Reports/purchasereport")
 );
 const InventoryReport = lazy(
-  () => import("../feature-module/Reports/inventoryreport")
+  () => import("../features/Reports/inventoryreport")
 );
-// const Invoicereport = lazy(() => import("../feature-module/Reports/invoicereport"));
+// const Invoicereport = lazy(() => import("../features/Reports/invoicereport"));
 const SupplierReport = lazy(
-  () => import("../feature-module/Reports/supplierreport")
+  () => import("../features/Reports/supplierreport")
 );
 const CustomerReport = lazy(
-  () => import("../feature-module/Reports/customerreport")
+  () => import("../features/Reports/customerreport")
 );
 const ExpenseReport = lazy(
-  () => import("../feature-module/Reports/expensereport")
+  () => import("../features/Reports/expensereport")
 );
 const IncomeReport = lazy(
-  () => import("../feature-module/Reports/incomereport")
+  () => import("../features/Reports/incomereport")
 );
-const TaxReport = lazy(() => import("../feature-module/Reports/taxreport"));
-const ProfitLoss = lazy(() => import("../feature-module/Reports/profitloss"));
+const TaxReport = lazy(() => import("../features/Reports/taxreport"));
+const ProfitLoss = lazy(() => import("../features/Reports/profitloss"));
 const GeneralSettings = lazy(
-  () => import("../feature-module/settings/generalsettings/generalsettings")
+  () => import("../features/settings/generalsettings/generalsettings")
 );
 const BusinessList = lazy(
-  () => import("../feature-module/settings/generalsettings/businesslist")
+  () => import("../features/settings/generalsettings/businesslist")
 );
 const SecuritySettings = lazy(
-  () => import("../feature-module/settings/generalsettings/securitysettings")
+  () => import("../features/settings/generalsettings/securitysettings")
 );
 const Notification = lazy(
-  () => import("../feature-module/settings/generalsettings/notification")
+  () => import("../features/settings/generalsettings/notification")
 );
 const ConnectedApps = lazy(
-  () => import("../feature-module/settings/generalsettings/connectedapps")
+  () => import("../features/settings/generalsettings/connectedapps")
 );
 const SystemSettings = lazy(
-  () => import("../feature-module/settings/websitesettings/systemsettings")
+  () => import("../features/settings/websitesettings/systemsettings")
 );
 const CompanySettings = lazy(
-  () => import("../feature-module/settings/websitesettings/companysettings")
+  () => import("../features/settings/websitesettings/companysettings")
 );
 const LocalizationSettings = lazy(
   () =>
-    import("../feature-module/settings/websitesettings/localizationsettings")
+    import("../features/settings/websitesettings/localizationsettings")
 );
 const Prefixes = lazy(
-  () => import("../feature-module/settings/websitesettings/prefixes")
+  () => import("../features/settings/websitesettings/prefixes")
 );
 const Preference = lazy(
-  () => import("../feature-module/settings/websitesettings/preference")
+  () => import("../features/settings/websitesettings/preference")
 );
 const BanIpaddress = lazy(
-  () => import("../feature-module/settings/othersettings/ban-ipaddress")
+  () => import("../features/settings/othersettings/ban-ipaddress")
 );
 const StorageSettings = lazy(
-  () => import("../feature-module/settings/othersettings/storagesettings")
+  () => import("../features/settings/othersettings/storagesettings")
 );
 const AttendanceAdmin = lazy(
-  () => import("../feature-module/hrm/attendanceadmin")
+  () => import("../features/hrm/attendanceadmin")
 );
-const Payslip = lazy(() => import("../feature-module/hrm/payslip"));
-const Holidays = lazy(() => import("../feature-module/hrm/holidays"));
-const SalesList = lazy(() => import("../feature-module/sales/saleslist"));
-const SalesReturn = lazy(() => import("../feature-module/sales/salesreturn"));
+const Payslip = lazy(() => import("../features/hrm/payslip"));
+const Holidays = lazy(() => import("../features/hrm/holidays"));
+const SalesList = lazy(() => import("../features/sales/saleslist"));
+const SalesReturn = lazy(() => import("../features/sales/salesreturn"));
 const QuotationList = lazy(
-  () => import("../feature-module/sales/quotationlist")
+  () => import("../features/sales/quotationlist")
 );
-const Notes = lazy(() => import("../feature-module/application/notes"));
+const Notes = lazy(() => import("../features/application/notes"));
 const FileManager = lazy(
-  () => import("../feature-module/application/filemanager")
+  () => import("../features/application/filemanager")
 );
-const Profile = lazy(() => import("../feature-module/pages/profile"));
-const Signin = lazy(() => import("../feature-module/pages/authentication/login/signin"));
-const SigninTwo = lazy(() => import("../feature-module/pages/authentication/login/signinTwo"));
+const Profile = lazy(() => import("../features/pages/profile"));
+const Signin = lazy(() => import("../features/pages/authentication/login/signin"));
+const SigninTwo = lazy(() => import("../features/pages/authentication/login/signinTwo"));
 const SigninThree = lazy(
-  () => import("../feature-module/pages/authentication/login/signinThree")
+  () => import("../features/pages/authentication/login/signinThree")
 );
 const RegisterTwo = lazy(
-  () => import("../feature-module/pages/authentication/register/registerTwo")
+  () => import("../features/pages/authentication/register/registerTwo")
 );
 const Register = lazy(
-  () => import("../feature-module/pages/authentication/register/register")
+  () => import("../features/pages/authentication/register/register")
 );
 const RegisterThree = lazy(
-  () => import("../feature-module/pages/authentication/register/registerThree")
+  () => import("../features/pages/authentication/register/registerThree")
 );
 const Forgotpassword = lazy(
-  () => import("../feature-module/pages/authentication/forgotpassword/forgotpassword")
+  () => import("../features/pages/authentication/forgotpassword/forgotpassword")
 );
 const ForgotpasswordTwo = lazy(
-  () => import("../feature-module/pages/authentication/forgotpassword/forgotpasswordTwo")
+  () => import("../features/pages/authentication/forgotpassword/forgotpasswordTwo")
 );
 const ForgotpasswordThree = lazy(
-  () => import("../feature-module/pages/authentication/forgotpassword/forgotpasswordThree")
+  () => import("../features/pages/authentication/forgotpassword/forgotpasswordThree")
 );
 const Resetpassword = lazy(
-  () => import("../feature-module/pages/authentication/resetpassword/resetpassword")
+  () => import("../features/pages/authentication/resetpassword/resetpassword")
 );
 const ResetpasswordTwo = lazy(
-  () => import("../feature-module/pages/authentication/resetpassword/resetpasswordTwo")
+  () => import("../features/pages/authentication/resetpassword/resetpasswordTwo")
 );
 const ResetpasswordThree = lazy(
-  () => import("../feature-module/pages/authentication/resetpassword/resetpasswordThree")
+  () => import("../features/pages/authentication/resetpassword/resetpasswordThree")
 );
 const EmailVerification = lazy(
-  () => import("../feature-module/pages/authentication/emailverification/emailverification")
+  () => import("../features/pages/authentication/emailverification/emailverification")
 );
 const EmailverificationTwo = lazy(
-  () => import("../feature-module/pages/authentication/emailverification/emailverificationTwo")
+  () => import("../features/pages/authentication/emailverification/emailverificationTwo")
 );
 const EmailverificationThree = lazy(
   () =>
-    import("../feature-module/pages/authentication/emailverification/emailverificationThree")
+    import("../features/pages/authentication/emailverification/emailverificationThree")
 );
 const Twostepverification = lazy(
   () =>
-    import("../feature-module/pages/authentication/twostepverification/twostepverification")
+    import("../features/pages/authentication/twostepverification/twostepverification")
 );
 const TwostepverificationTwo = lazy(
   () =>
-    import("../feature-module/pages/authentication/twostepverification/twostepverificationTwo")
+    import("../features/pages/authentication/twostepverification/twostepverificationTwo")
 );
 const TwostepverificationThree = lazy(
   () =>
     import(
-      "../feature-module/pages/authentication/twostepverification/twostepverificationThree"
+      "../features/pages/authentication/twostepverification/twostepverificationThree"
     )
 );
-const Lockscreen = lazy(() => import("../feature-module/pages/lockscreen"));
+const Lockscreen = lazy(() => import("../features/pages/lockscreen"));
 const Error404 = lazy(
-  () => import("../feature-module/pages/errorpages/error404")
+  () => import("../features/pages/errorpages/error404")
 );
 const Error500 = lazy(
-  () => import("../feature-module/pages/errorpages/error500")
+  () => import("../features/pages/errorpages/error500")
 );
-const Blankpage = lazy(() => import("../feature-module/pages/blankpage"));
-const Comingsoon = lazy(() => import("../feature-module/pages/comingsoon"));
+const Blankpage = lazy(() => import("../features/pages/blankpage"));
+const Comingsoon = lazy(() => import("../features/pages/comingsoon"));
 const Undermaintainence = lazy(
-  () => import("../feature-module/pages/undermaintainence")
+  () => import("../features/pages/undermaintainence")
 );
-const Users = lazy(() => import("../feature-module/usermanagement/users"));
+const Users = lazy(() => import("../features/usermanagement/users"));
 const RolesPermissions = lazy(
-  () => import("../feature-module/usermanagement/rolespermissions")
+  () => import("../features/usermanagement/rolespermissions")
 );
 const Permissions = lazy(
-  () => import("../feature-module/usermanagement/permissions")
+  () => import("../features/usermanagement/permissions")
 );
 const DeleteAccount = lazy(
-  () => import("../feature-module/usermanagement/deleteaccount")
+  () => import("../features/usermanagement/deleteaccount")
 );
-const EmployeesGrid = lazy(() => import("../feature-module/hrm/employeesgrid"));
-const EditEmployee = lazy(() => import("../feature-module/hrm/editemployee"));
-const AddEmployee = lazy(() => import("../feature-module/hrm/addemployee"));
-const LeavesAdmin = lazy(() => import("../feature-module/hrm/leavesadmin"));
+const EmployeesGrid = lazy(() => import("../features/hrm/employeesgrid"));
+const EditEmployee = lazy(() => import("../features/hrm/editemployee"));
+const AddEmployee = lazy(() => import("../features/hrm/addemployee"));
+const LeavesAdmin = lazy(() => import("../features/hrm/leavesadmin"));
 const LeavesEmployee = lazy(
-  () => import("../feature-module/hrm/leavesemployee")
+  () => import("../features/hrm/leavesemployee")
 );
-const LeaveTypes = lazy(() => import("../feature-module/hrm/leavetypes"));
+const LeaveTypes = lazy(() => import("../features/hrm/leavetypes"));
 const ProductDetail = lazy(
-  () => import("../feature-module/inventory/productdetail")
+  () => import("../features/inventory/productdetail")
 );
-// const Units = lazy(()=>import('../feature-module/inventory/units'))
+// const Units = lazy(()=>import('../features/inventory/units'))
 const TaxRates = lazy(
-  () => import("../feature-module/settings/financialsettings/taxrates")
+  () => import("../features/settings/financialsettings/taxrates")
 );
 const CurrencySettings = lazy(
-  () => import("../feature-module/settings/financialsettings/currencysettings")
+  () => import("../features/settings/financialsettings/currencysettings")
 );
-const Coupons = lazy(() => import("../feature-module/coupons/coupons"));
+const Coupons = lazy(() => import("../features/coupons/coupons"));
 const BankSettingGrid = lazy(
-  () => import("../feature-module/settings/financialsettings/banksettinggrid")
+  () => import("../features/settings/financialsettings/banksettinggrid")
 );
-const PayrollList = lazy(() => import("../feature-module/hrm/payroll-list"));
+const PayrollList = lazy(() => import("../features/hrm/payroll-list"));
 const KanbanView = lazy(
-  () => import("../feature-module/application/kanbanView")
+  () => import("../features/application/kanbanView")
 );
 const SocialFeed = lazy(
-  () => import("../feature-module/application/socialfeed")
+  () => import("../features/application/socialfeed")
 );
 const NewDashboard = lazy(
-  () => import("../feature-module/dashboard/newDashboard")
+  () => import("../features/dashboard/newDashboard")
 );
-const Pos2 = lazy(() => import("../feature-module/pos/pos2"));
-const Pos3 = lazy(() => import("../feature-module/pos/pos3"));
+const Pos2 = lazy(() => import("../features/pos/pos2"));
+const Pos3 = lazy(() => import("../features/pos/pos3"));
 const OnlineOrder = lazy(
-  () => import("../feature-module/sales/online-order/online-orders")
+  () => import("../features/sales/online-order/online-orders")
 );
-const Pos4 = lazy(() => import("../feature-module/pos/pos4"));
-const Pos5 = lazy(() => import("../feature-module/pos/pos5"));
+const Pos4 = lazy(() => import("../features/pos/pos4"));
+const Pos5 = lazy(() => import("../features/pos/pos5"));
 const PosOrder = lazy(
-  () => import("../feature-module/sales/pos-order/posOrder")
+  () => import("../features/sales/pos-order/posOrder")
 );
-const Invoice = lazy(() => import("../feature-module/sales/invoicereport"));
+const Invoice = lazy(() => import("../features/sales/invoicereport"));
 const Invoicedetails = lazy(
-  () => import("../feature-module/sales/invoicedetails")
+  () => import("../features/sales/invoicedetails")
 );
-const Discount = lazy(() => import("../feature-module/coupons/discount"));
+const Discount = lazy(() => import("../features/coupons/discount"));
 const DiscountPlan = lazy(
-  () => import("../feature-module/coupons/discountPlan")
+  () => import("../features/coupons/discountPlan")
 );
-const GiftCards = lazy(() => import("../feature-module/coupons/giftCards"));
+const GiftCards = lazy(() => import("../features/coupons/giftCards"));
 const Accountlist = lazy(
-  () => import("../feature-module/finance-accounts/account-list/accountlist")
+  () => import("../features/finance-accounts/account-list/accountlist")
 );
 const Moneytransfer = lazy(
-  () => import("../feature-module/finance-accounts/money-transfer/moneytransfer")
+  () => import("../features/finance-accounts/money-transfer/moneytransfer")
 );
 const Balancesheet = lazy(
-  () => import("../feature-module/finance-accounts/balance-sheet/balancesheet")
+  () => import("../features/finance-accounts/balance-sheet/balancesheet")
 );
 const Trailbalance = lazy(
-  () => import("../feature-module/finance-accounts/trail-balance/trailbalance")
+  () => import("../features/finance-accounts/trail-balance/trailbalance")
 );
 const Cashflow = lazy(
-  () => import("../feature-module/finance-accounts/cash-flow/cashflow")
+  () => import("../features/finance-accounts/cash-flow/cashflow")
 );
 const Accountstatement = lazy(
   () =>
     import(
-      "../feature-module/finance-accounts/account-statement/accountstatement"
+      "../features/finance-accounts/account-statement/accountstatement"
     )
 );
-const Biller = lazy(() => import("../feature-module/people/billers"));
+const Biller = lazy(() => import("../features/people/billers"));
 const Employeedetails = lazy(
-  () => import("../feature-module/hrm/employeedetails")
+  () => import("../features/hrm/employeedetails")
 );
 const Stockhistory = lazy(
-  () => import("../feature-module/Reports/stockhistory")
+  () => import("../features/Reports/stockhistory")
 );
-const SoldStock = lazy(() => import("../feature-module/Reports/soldstock"));
-const BestSeller = lazy(() => import("../feature-module/Reports/bestseller"));
+const SoldStock = lazy(() => import("../features/Reports/soldstock"));
+const BestSeller = lazy(() => import("../features/Reports/bestseller"));
 const Invoicereportnew = lazy(
-  () => import("../feature-module/Reports/invoicereportnew")
+  () => import("../features/Reports/invoicereportnew")
 );
 const Languagesetteingsweb = lazy(
   () =>
-    import("../feature-module/settings/websitesettings/languagesetteingsweb")
+    import("../features/settings/websitesettings/languagesetteingsweb")
 );
-const Success = lazy(() => import("../feature-module/pages/authentication/success/success"));
+const Success = lazy(() => import("../features/pages/authentication/success/success"));
 const SuccessTwo = lazy(
-  () => import("../feature-module/pages/authentication/success/successTwo")
+  () => import("../features/pages/authentication/success/successTwo")
 );
 const SuccessThree = lazy(
-  () => import("../feature-module/pages/authentication/success/successThree")
+  () => import("../features/pages/authentication/success/successThree")
 );
-const EmployeesList = lazy(() => import("../feature-module/hrm/employeesList"));
+const EmployeesList = lazy(() => import("../features/hrm/employeesList"));
 const IncomeList = lazy(
-  () => import("../feature-module/finance-accounts/income/incomeList")
+  () => import("../features/finance-accounts/income/incomeList")
 );
 const IncomeCategory = lazy(
-  () => import("../feature-module/finance-accounts/income/incomeCategory")
+  () => import("../features/finance-accounts/income/incomeCategory")
 );
-const Products = lazy(() => import("../feature-module/ecommerce/products"));
+const Products = lazy(() => import("../features/ecommerce/products"));
 const Productsdetails = lazy(
-  () => import("../feature-module/ecommerce/productsdetails")
+  () => import("../features/ecommerce/productsdetails")
 );
-const Orders = lazy(() => import("../feature-module/ecommerce/orders"));
-const Cart = lazy(() => import("../feature-module/ecommerce/cart"));
-const Checkout = lazy(() => import("../feature-module/ecommerce/checkout"));
-const Wishlist = lazy(() => import("../feature-module/ecommerce/wishlist"));
-const Reviews = lazy(() => import("../feature-module/ecommerce/reviews"));
-const Calendars = lazy(() => import("../feature-module/application/calendar"));
+const Orders = lazy(() => import("../features/ecommerce/orders"));
+const Cart = lazy(() => import("../features/ecommerce/cart"));
+const Checkout = lazy(() => import("../features/ecommerce/checkout"));
+const Wishlist = lazy(() => import("../features/ecommerce/wishlist"));
+const Reviews = lazy(() => import("../features/ecommerce/reviews"));
+const Calendars = lazy(() => import("../features/application/calendar"));
 const SuperAdminDashboard = lazy(
-  () => import("../feature-module/super-admin/dashboard")
+  () => import("../features/super-admin/dashboard")
 );
-const Companies = lazy(() => import("../feature-module/super-admin/companies"));
-const Subscription = lazy(() => import("../feature-module/super-admin/subscription"));
+const Companies = lazy(() => import("../features/super-admin/companies"));
+const Subscription = lazy(() => import("../features/super-admin/subscription"));
 const Packages = lazy(
-  () => import("../feature-module/super-admin/packages/packagelist")
+  () => import("../features/super-admin/packages/packagelist")
 );
-const Domain = lazy(() => import("../feature-module/super-admin/domin"));
+const Domain = lazy(() => import("../features/super-admin/domin"));
 const PurchaseTransaction = lazy(
-  () => import("../feature-module/super-admin/purchase-transaction")
+  () => import("../features/super-admin/purchase-transaction")
 );
 const EmailReply = lazy(
-  () => import("../feature-module/application/emailReply")
+  () => import("../features/application/emailReply")
 );
-const Todo = lazy(() => import("../feature-module/application/todo/todo"));
+const Todo = lazy(() => import("../features/application/todo/todo"));
 const TodoList = lazy(
-  () => import("../feature-module/application/todo/todolist")
+  () => import("../features/application/todo/todolist")
 );
-const PagesList = lazy(() => import("../feature-module/content/pages"));
-const AllBlogs = lazy(() => import("../feature-module/content/blog/allBlogs"));
-const LandscapingProjectsApp = lazy(() => import("../landscaping-suite/App"));
+const PagesList = lazy(() => import("../features/content/pages"));
+const AllBlogs = lazy(() => import("../features/content/blog/allBlogs"));
+const ProjectsModule = lazy(() => import("../pages/ProjectsModule"));
 const ProjectsList = lazy(() => import("../pages/ProjectsList"));
 const ProjectNew = lazy(() => import("../pages/ProjectNew"));
 const ProjectDetail = lazy(() => import("../pages/ProjectDetail"));
 const Searchlist = lazy(
-  () => import("../feature-module/application/searchlist")
+  () => import("../features/application/searchlist")
 );
 const SupplierDueReport = lazy(
-  () => import("../feature-module/Reports/supplierduereport")
+  () => import("../features/Reports/supplierduereport")
 );
 const CustomerDueReport = lazy(
-  () => import("../feature-module/Reports/customerduereport")
+  () => import("../features/Reports/customerduereport")
 );
 const Productreport = lazy(
-  () => import("../feature-module/Reports/products-report/productreport")
+  () => import("../features/Reports/products-report/productreport")
 );
 const ProductExpiredreport = lazy(
-  () => import("../feature-module/Reports/products-report/productexpiredreport")
+  () => import("../features/Reports/products-report/productexpiredreport")
 );
 const ProductQualityreport = lazy(
-  () => import("../feature-module/Reports/products-report/productqualityreport")
+  () => import("../features/Reports/products-report/productqualityreport")
 );
-const Salestax = lazy(() => import("../feature-module/Reports/salestax"));
-const Annualreport = lazy(() => import("../feature-module/Reports/annualreport"));
+const Salestax = lazy(() => import("../features/Reports/salestax"));
+const Annualreport = lazy(() => import("../features/Reports/annualreport"));
 const InvoiceTemplate = lazy(
-  () => import("../feature-module/settings/appsetting/invoicetemplate")
+  () => import("../features/settings/appsetting/invoicetemplate")
 );
 const Signature = lazy(
-  () => import("../feature-module/settings/appsetting/signature")
+  () => import("../features/settings/appsetting/signature")
 );
 const Emailtemplatesettings = lazy(
   () =>
-    import("../feature-module/settings/systemsettings/emailtemplatesettings")
+    import("../features/settings/systemsettings/emailtemplatesettings")
 );
 const Smstemplate = lazy(
-  () => import("../feature-module/settings/systemsettings/smstemplate")
+  () => import("../features/settings/systemsettings/smstemplate")
 );
 const LayoutDemo = lazy(
   () => import("../components/layouts/layoutdemo")
 );
 const BlogDetails = lazy(
-  () => import("../feature-module/content/blog/blogDetails")
+  () => import("../features/content/blog/blogDetails")
 );
-const BlogTags = lazy(() => import("../feature-module/content/blog/blogTags"));
+const BlogTags = lazy(() => import("../features/content/blog/blogTags"));
 const BlogCategories = lazy(
-  () => import("../feature-module/content/blog/blogCategories")
+  () => import("../features/content/blog/blogCategories")
 );
 const BlogComments = lazy(
-  () => import("../feature-module/content/blog/blogComments")
+  () => import("../features/content/blog/blogComments")
 );
-const Cities = lazy(() => import("../feature-module/content/location/cities"));
+const Cities = lazy(() => import("../features/content/location/cities"));
 const Countries = lazy(
-  () => import("../feature-module/content/location/countries")
+  () => import("../features/content/location/countries")
 );
-const States = lazy(() => import("../feature-module/content/location/states"));
-const Testimonial = lazy(() => import("../feature-module/content/testimonial"));
-const Faq = lazy(() => import("../feature-module/content/faq"));
-const Activities = lazy(() => import("../feature-module/pages/activities"));
-const Pricing = lazy(() => import("../feature-module/pages/pricing"));
-const Contacts = lazy(() => import("../feature-module/application/contacts"));
-const Alert = lazy(() => import("../feature-module/uiinterface/alert"));
-const Avatar = lazy(() => import("../feature-module/uiinterface/avatar"));
-const Badges = lazy(() => import("../feature-module/uiinterface/badges"));
-const Borders = lazy(() => import("../feature-module/uiinterface/borders"));
-const Buttons = lazy(() => import("../feature-module/uiinterface/buttons"));
-const ButtonsGroup = lazy(() => import("../feature-module/uiinterface/buttonsgroup"));
-const Breadcrumb = lazy(() => import("../feature-module/uiinterface/breadcrumb"));
-const Cards = lazy(() => import("../feature-module/uiinterface/cards"));
-const Carousel = lazy(() => import("../feature-module/uiinterface/carousel"));
-const Colors = lazy(() => import("../feature-module/uiinterface/colors"));
-const Grid = lazy(() => import("../feature-module/uiinterface/grid"));
-const Dropdowns = lazy(() => import("../feature-module/uiinterface/dropdowns"));
-const Images = lazy(() => import("../feature-module/uiinterface/images"));
-const Lightboxes = lazy(() => import("../feature-module/uiinterface/lightbox"));
-const Media = lazy(() => import("../feature-module/uiinterface/media"));
-const Modals = lazy(() => import("../feature-module/uiinterface/modals"));
-const NavTabs = lazy(() => import("../feature-module/uiinterface/navtabs"));
-const Offcanvas = lazy(() => import("../feature-module/uiinterface/offcanvas"));
-const Pagination = lazy(() => import("../feature-module/uiinterface/pagination"));
-const Placeholder = lazy(() => import("../feature-module/uiinterface/placeholder"));
-const Progess = lazy(() => import("../feature-module/uiinterface/progress"));
-const RangeSlides = lazy(() => import("../feature-module/uiinterface/rangeslider"));
-const Spinner = lazy(() => import("../feature-module/uiinterface/spinner"));
-const Tooltips = lazy(() => import("../feature-module/uiinterface/tooltips"));
-const Typography = lazy(() => import("../feature-module/uiinterface/typography"));
-const Video = lazy(() => import("../feature-module/uiinterface/video"));
-const ClipBoard = lazy(() => import("../feature-module/uiinterface/advancedui/clipboard"));
-const DragDrop = lazy(() => import("../feature-module/uiinterface/advancedui/dragdrop"));
-const Rating = lazy(() => import("../feature-module/uiinterface/advancedui/rating"));
-const Ribbon = lazy(() => import("../feature-module/uiinterface/advancedui/ribbon"));
-const TextEditor = lazy(() => import("../feature-module/uiinterface/advancedui/texteditor"));
+const States = lazy(() => import("../features/content/location/states"));
+const Testimonial = lazy(() => import("../features/content/testimonial"));
+const Faq = lazy(() => import("../features/content/faq"));
+const Activities = lazy(() => import("../features/pages/activities"));
+const Pricing = lazy(() => import("../features/pages/pricing"));
+const Contacts = lazy(() => import("../features/application/contacts"));
+const Alert = lazy(() => import("../features/uiinterface/alert"));
+const Avatar = lazy(() => import("../features/uiinterface/avatar"));
+const Badges = lazy(() => import("../features/uiinterface/badges"));
+const Borders = lazy(() => import("../features/uiinterface/borders"));
+const Buttons = lazy(() => import("../features/uiinterface/buttons"));
+const ButtonsGroup = lazy(() => import("../features/uiinterface/buttonsgroup"));
+const Breadcrumb = lazy(() => import("../features/uiinterface/breadcrumb"));
+const Cards = lazy(() => import("../features/uiinterface/cards"));
+const Carousel = lazy(() => import("../features/uiinterface/carousel"));
+const Colors = lazy(() => import("../features/uiinterface/colors"));
+const Grid = lazy(() => import("../features/uiinterface/grid"));
+const Dropdowns = lazy(() => import("../features/uiinterface/dropdowns"));
+const Images = lazy(() => import("../features/uiinterface/images"));
+const Lightboxes = lazy(() => import("../features/uiinterface/lightbox"));
+const Media = lazy(() => import("../features/uiinterface/media"));
+const Modals = lazy(() => import("../features/uiinterface/modals"));
+const NavTabs = lazy(() => import("../features/uiinterface/navtabs"));
+const Offcanvas = lazy(() => import("../features/uiinterface/offcanvas"));
+const Pagination = lazy(() => import("../features/uiinterface/pagination"));
+const Placeholder = lazy(() => import("../features/uiinterface/placeholder"));
+const Progess = lazy(() => import("../features/uiinterface/progress"));
+const RangeSlides = lazy(() => import("../features/uiinterface/rangeslider"));
+const Spinner = lazy(() => import("../features/uiinterface/spinner"));
+const Tooltips = lazy(() => import("../features/uiinterface/tooltips"));
+const Typography = lazy(() => import("../features/uiinterface/typography"));
+const Video = lazy(() => import("../features/uiinterface/video"));
+const ClipBoard = lazy(() => import("../features/uiinterface/advancedui/clipboard"));
+const DragDrop = lazy(() => import("../features/uiinterface/advancedui/dragdrop"));
+const Rating = lazy(() => import("../features/uiinterface/advancedui/rating"));
+const Ribbon = lazy(() => import("../features/uiinterface/advancedui/ribbon"));
+const TextEditor = lazy(() => import("../features/uiinterface/advancedui/texteditor"));
 const CreateSalesInvoice = lazy(() => import("../pages/CreateSalesInvoice"));
 
 const routes = all_routes;
@@ -1649,7 +1649,7 @@ export const authRoutes = [
   {
     path: routes.projects,
     name: "projects",
-    element: <LandscapingProjectsApp />,
+    element: <ProjectsModule />,
     route: Route,
   },
   {

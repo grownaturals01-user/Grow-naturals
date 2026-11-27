@@ -112,6 +112,362 @@ router.post('/work-types', async (req: Request, res: Response) => {
   }
 });
 
+// ==========================================
+// LANDSCAPING SUITE DYNAMIC API ENDPOINTS
+// ==========================================
+
+// GET /api/projects/landscaping - List all dynamic landscaping projects
+router.get('/landscaping', async (req: Request, res: Response) => {
+  try {
+    const db = await getDb();
+    const result = await db.query(
+      `SELECT id, name, client_name, status, budget, data, created_at
+       FROM projects
+       WHERE data IS NOT NULL AND data != '{}'::jsonb
+       ORDER BY created_at DESC`
+    );
+
+    const projects = result.rows.map(r => {
+      let pData = typeof r.data === 'string' ? JSON.parse(r.data) : r.data;
+      if (!pData || typeof pData !== 'object') pData = {};
+      return {
+        ...pData,
+        id: r.id || pData.id,
+      };
+    });
+
+    res.json(projects);
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// POST /api/projects/landscaping - Create or update a landscaping project
+router.post('/landscaping', async (req: Request, res: Response) => {
+  try {
+    const rawProject = req.body.project || req.body;
+    if (!rawProject) {
+      return res.status(400).json({ error: 'Project data is required' });
+    }
+
+    const db = await getDb();
+    const businessId = await resolveBusinessId(db, req.body.business_id || getBusinessId(req));
+
+    const id = rawProject.id || `proj-${Date.now().toString(36)}-${Math.random().toString(36).substring(2, 6)}`;
+    const name = rawProject.title || rawProject.name || `Project ${rawProject.code || id}`;
+    const clientName = rawProject.step1Enquiry?.clientName || rawProject.client?.name || rawProject.client_name || 'Client';
+    const company = rawProject.step1Enquiry?.company || rawProject.client?.company || rawProject.company || '';
+    const status = rawProject.currentStage || rawProject.status || 'planning';
+    const budget = Number(rawProject.step3Quotation?.total || rawProject.budget) || 0;
+    const startDate = rawProject.step4AdvancePlanning?.targetStartDate || rawProject.start_date || null;
+    const endDate = rawProject.step4AdvancePlanning?.targetEndDate || rawProject.end_date || null;
+    const description = rawProject.step1Enquiry?.scopeOfWork || rawProject.description || name;
+
+    const fullProject = {
+      ...rawProject,
+      id,
+      code: rawProject.code || `LP-${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 900)}`,
+      title: name,
+      updatedAt: new Date().toISOString().split('T')[0],
+      createdAt: rawProject.createdAt || new Date().toISOString().split('T')[0],
+    };
+
+    const projectDataJson = JSON.stringify(fullProject);
+
+    await db.query(
+      `INSERT INTO projects (id, business_id, name, client_name, company, status, budget, start_date, end_date, description, data)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::jsonb)
+       ON CONFLICT (id) DO UPDATE SET
+         business_id = EXCLUDED.business_id,
+         name = EXCLUDED.name,
+         client_name = EXCLUDED.client_name,
+         company = EXCLUDED.company,
+         status = EXCLUDED.status,
+         budget = EXCLUDED.budget,
+         start_date = COALESCE(EXCLUDED.start_date, projects.start_date),
+         end_date = COALESCE(EXCLUDED.end_date, projects.end_date),
+         description = EXCLUDED.description,
+         data = EXCLUDED.data`,
+      [id, businessId, name, clientName, company, status, budget, startDate, endDate, description, projectDataJson]
+    );
+
+    res.status(201).json(fullProject);
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// PUT /api/projects/landscaping/:id - Update an existing landscaping project
+router.put('/landscaping/:id', async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const rawProject = req.body.project || req.body;
+    if (!rawProject) {
+      return res.status(400).json({ error: 'Project data is required' });
+    }
+
+    const db = await getDb();
+    const businessId = await resolveBusinessId(db, req.body.business_id || getBusinessId(req));
+
+    const name = rawProject.title || rawProject.name || `Project ${rawProject.code || id}`;
+    const clientName = rawProject.step1Enquiry?.clientName || rawProject.client?.name || rawProject.client_name || 'Client';
+    const company = rawProject.step1Enquiry?.company || rawProject.client?.company || rawProject.company || '';
+    const status = rawProject.currentStage || rawProject.status || 'planning';
+    const budget = Number(rawProject.step3Quotation?.total || rawProject.budget) || 0;
+    const startDate = rawProject.step4AdvancePlanning?.targetStartDate || rawProject.start_date || null;
+    const endDate = rawProject.step4AdvancePlanning?.targetEndDate || rawProject.end_date || null;
+    const description = rawProject.step1Enquiry?.scopeOfWork || rawProject.description || name;
+
+    const fullProject = {
+      ...rawProject,
+      id,
+      title: name,
+      updatedAt: new Date().toISOString().split('T')[0],
+    };
+
+    const projectDataJson = JSON.stringify(fullProject);
+
+    await db.query(
+      `INSERT INTO projects (id, business_id, name, client_name, company, status, budget, start_date, end_date, description, data)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::jsonb)
+       ON CONFLICT (id) DO UPDATE SET
+         name = EXCLUDED.name,
+         client_name = EXCLUDED.client_name,
+         company = EXCLUDED.company,
+         status = EXCLUDED.status,
+         budget = EXCLUDED.budget,
+         start_date = COALESCE(EXCLUDED.start_date, projects.start_date),
+         end_date = COALESCE(EXCLUDED.end_date, projects.end_date),
+         description = EXCLUDED.description,
+         data = EXCLUDED.data`,
+      [id, businessId, name, clientName, company, status, budget, startDate, endDate, description, projectDataJson]
+    );
+
+    res.json(fullProject);
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// DELETE /api/projects/landscaping/:id - Delete a landscaping project
+router.delete('/landscaping/:id', async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const db = await getDb();
+    await db.query(`DELETE FROM projects WHERE id = $1`, [id]);
+    res.json({ success: true, id });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// POST /api/projects/landscaping/bulk-sync - Sync multiple landscaping projects (e.g. initial demo load)
+router.post('/landscaping/bulk-sync', async (req: Request, res: Response) => {
+  try {
+    const projects = Array.isArray(req.body) ? req.body : req.body.projects || [];
+    const db = await getDb();
+    const businessId = await resolveBusinessId(db, req.body.business_id || getBusinessId(req));
+
+    for (const rawProject of projects) {
+      if (!rawProject || !rawProject.id) continue;
+      const id = rawProject.id;
+      const name = rawProject.title || rawProject.name || `Project ${rawProject.code || id}`;
+      const clientName = rawProject.step1Enquiry?.clientName || rawProject.client?.name || 'Client';
+      const company = rawProject.step1Enquiry?.company || rawProject.client?.company || '';
+      const status = rawProject.currentStage || rawProject.status || 'planning';
+      const budget = Number(rawProject.step3Quotation?.total || rawProject.budget) || 0;
+      const startDate = rawProject.step4AdvancePlanning?.targetStartDate || rawProject.start_date || null;
+      const endDate = rawProject.step4AdvancePlanning?.targetEndDate || rawProject.end_date || null;
+      const description = rawProject.step1Enquiry?.scopeOfWork || rawProject.description || name;
+
+      await db.query(
+        `INSERT INTO projects (id, business_id, name, client_name, company, status, budget, start_date, end_date, description, data)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::jsonb)
+         ON CONFLICT (id) DO UPDATE SET
+           business_id = EXCLUDED.business_id,
+           name = EXCLUDED.name,
+           client_name = EXCLUDED.client_name,
+           company = EXCLUDED.company,
+           status = EXCLUDED.status,
+           budget = EXCLUDED.budget,
+           description = EXCLUDED.description,
+           data = EXCLUDED.data`,
+        [id, businessId, name, clientName, company, status, budget, startDate, endDate, description, JSON.stringify(rawProject)]
+      );
+    }
+
+    res.json({ success: true, count: projects.length });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// --- Landscaping Resources Endpoints ---
+router.get('/landscaping/resources', async (req: Request, res: Response) => {
+  try {
+    const db = await getDb();
+    const result = await db.query(`SELECT data FROM landscaping_resources ORDER BY updated_at DESC`);
+    const list = result.rows.map(r => typeof r.data === 'string' ? JSON.parse(r.data) : r.data);
+    res.json(list);
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+router.post('/landscaping/resources', async (req: Request, res: Response) => {
+  try {
+    const item = req.body;
+    if (!item) return res.status(400).json({ error: 'Resource data required' });
+    const db = await getDb();
+    const businessId = await resolveBusinessId(db, req.body.business_id || getBusinessId(req));
+    const id = item.id || `res-${Date.now().toString(36)}`;
+    const fullItem = { ...item, id };
+    await db.query(
+      `INSERT INTO landscaping_resources (id, business_id, data, updated_at)
+       VALUES ($1, $2, $3::jsonb, CURRENT_TIMESTAMP)
+       ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, updated_at = CURRENT_TIMESTAMP`,
+      [id, businessId, JSON.stringify(fullItem)]
+    );
+    res.status(201).json(fullItem);
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+router.post('/landscaping/resources/bulk', async (req: Request, res: Response) => {
+  try {
+    const items = Array.isArray(req.body) ? req.body : req.body.items || [];
+    const db = await getDb();
+    const businessId = await resolveBusinessId(db, req.body.business_id || getBusinessId(req));
+    for (const item of items) {
+      if (!item.id) continue;
+      await db.query(
+        `INSERT INTO landscaping_resources (id, business_id, data, updated_at)
+         VALUES ($1, $2, $3::jsonb, CURRENT_TIMESTAMP)
+         ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, updated_at = CURRENT_TIMESTAMP`,
+        [item.id, businessId, JSON.stringify(item)]
+      );
+    }
+    res.json({ success: true, count: items.length });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+router.delete('/landscaping/resources/:id', async (req: Request, res: Response) => {
+  try {
+    const db = await getDb();
+    await db.query(`DELETE FROM landscaping_resources WHERE id = $1`, [req.params.id]);
+    res.json({ success: true, id: req.params.id });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// --- Landscaping Resource Assignments Endpoints ---
+router.get('/landscaping/assignments', async (req: Request, res: Response) => {
+  try {
+    const db = await getDb();
+    const result = await db.query(`SELECT data FROM landscaping_resource_assignments ORDER BY updated_at DESC`);
+    const list = result.rows.map(r => typeof r.data === 'string' ? JSON.parse(r.data) : r.data);
+    res.json(list);
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+router.post('/landscaping/assignments', async (req: Request, res: Response) => {
+  try {
+    const item = req.body;
+    if (!item) return res.status(400).json({ error: 'Assignment data required' });
+    const db = await getDb();
+    const businessId = await resolveBusinessId(db, req.body.business_id || getBusinessId(req));
+    const id = item.id || `asg-${Date.now().toString(36)}`;
+    const fullItem = { ...item, id };
+    await db.query(
+      `INSERT INTO landscaping_resource_assignments (id, business_id, data, updated_at)
+       VALUES ($1, $2, $3::jsonb, CURRENT_TIMESTAMP)
+       ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, updated_at = CURRENT_TIMESTAMP`,
+      [id, businessId, JSON.stringify(fullItem)]
+    );
+    res.status(201).json(fullItem);
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+router.post('/landscaping/assignments/bulk', async (req: Request, res: Response) => {
+  try {
+    const items = Array.isArray(req.body) ? req.body : req.body.items || [];
+    const db = await getDb();
+    const businessId = await resolveBusinessId(db, req.body.business_id || getBusinessId(req));
+    for (const item of items) {
+      if (!item.id) continue;
+      await db.query(
+        `INSERT INTO landscaping_resource_assignments (id, business_id, data, updated_at)
+         VALUES ($1, $2, $3::jsonb, CURRENT_TIMESTAMP)
+         ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, updated_at = CURRENT_TIMESTAMP`,
+        [item.id, businessId, JSON.stringify(item)]
+      );
+    }
+    res.json({ success: true, count: items.length });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+router.delete('/landscaping/assignments/:id', async (req: Request, res: Response) => {
+  try {
+    const db = await getDb();
+    await db.query(`DELETE FROM landscaping_resource_assignments WHERE id = $1`, [req.params.id]);
+    res.json({ success: true, id: req.params.id });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// --- Landscaping Expenses Endpoints ---
+router.get('/landscaping/expenses', async (req: Request, res: Response) => {
+  try {
+    const db = await getDb();
+    const result = await db.query(`SELECT data FROM landscaping_expenses ORDER BY updated_at DESC`);
+    const list = result.rows.map(r => typeof r.data === 'string' ? JSON.parse(r.data) : r.data);
+    res.json(list);
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+router.post('/landscaping/expenses', async (req: Request, res: Response) => {
+  try {
+    const item = req.body;
+    if (!item) return res.status(400).json({ error: 'Expense data required' });
+    const db = await getDb();
+    const businessId = await resolveBusinessId(db, req.body.business_id || getBusinessId(req));
+    const id = item.id || `exp-${Date.now().toString(36)}`;
+    const fullItem = { ...item, id };
+    await db.query(
+      `INSERT INTO landscaping_expenses (id, business_id, data, updated_at)
+       VALUES ($1, $2, $3::jsonb, CURRENT_TIMESTAMP)
+       ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, updated_at = CURRENT_TIMESTAMP`,
+      [id, businessId, JSON.stringify(fullItem)]
+    );
+    res.status(201).json(fullItem);
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+router.delete('/landscaping/expenses/:id', async (req: Request, res: Response) => {
+  try {
+    const db = await getDb();
+    await db.query(`DELETE FROM landscaping_expenses WHERE id = $1`, [req.params.id]);
+    res.json({ success: true, id: req.params.id });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 // GET /api/projects/:id
 router.get('/:id', async (req: Request, res: Response) => {
   try {

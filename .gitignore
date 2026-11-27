@@ -9,7 +9,8 @@ build/
 
 # Database data directory
 /data/
-
+.data/
+**/.data/
 # Logs
 npm-debug.log*
 yarn-debug.log*
@@ -38,5 +39,6 @@ react/
 rest-pos/
 lau-pos/
 retail-pos/
+grownaturalsprojectmodule/
 test-*.js
 test-*.ts

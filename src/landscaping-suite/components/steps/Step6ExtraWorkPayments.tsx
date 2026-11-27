@@ -2,14 +2,15 @@ import React, { useState } from 'react';
 import { LandscapingProject, ExtraWorkItem, PartPayment } from '../../types/landscaping';
 import { useProjects } from '../../context/ProjectContext';
 import { calculateProjectFinancials, formatCurrency } from '../../utils/calculations';
-import { Layers, Plus, CheckCircle, ArrowRight, Banknote, ShieldAlert, Check, Clock, XCircle, Receipt } from 'lucide-react';
+import { Layers, Plus, CheckCircle, ArrowRight, Banknote, ShieldAlert, Check, Clock, XCircle, Receipt, Pencil, Trash2, X } from 'lucide-react';
+import { EditActionButton, DeleteActionButton } from '../common/ActionIconButtons';
 
 interface Step6ExtraWorkPaymentsProps {
   project: LandscapingProject;
 }
 
 export const Step6ExtraWorkPayments: React.FC<Step6ExtraWorkPaymentsProps> = ({ project }) => {
-  const { addExtraWorkItem, updateExtraWorkStatus, addPartPayment, setSelectedStep, currency } = useProjects();
+  const { addExtraWorkItem, updateExtraWorkItem, deleteExtraWorkItem, updateExtraWorkStatus, addPartPayment, updatePartPayment, deletePartPayment, setSelectedStep, currency } = useProjects();
   const financials = calculateProjectFinancials(project);
 
   // New Extra work form state
@@ -27,10 +28,81 @@ export const Step6ExtraWorkPayments: React.FC<Step6ExtraWorkPaymentsProps> = ({ 
   const [ppRef, setPpRef] = useState(`TXN-${Date.now().toString().slice(-6)}`);
   const [ppReceipt, setPpReceipt] = useState(`TF-REC-${project.code}-0${(project.step6ExtraWork?.partPayments?.length || 0) + 2}`);
   const [ppNotes, setPpNotes] = useState('');
+  const [ewFormError, setEwFormError] = useState<string | null>(null);
+  const [ppFormError, setPpFormError] = useState<string | null>(null);
+
+  // Extra work editing state
+  const [editingEwId, setEditingEwId] = useState<string | null>(null);
+  const [editEwTitle, setEditEwTitle] = useState('');
+  const [editEwCategory, setEditEwCategory] = useState<ExtraWorkItem['category']>('Hardscaping');
+  const [editEwQuoted, setEditEwQuoted] = useState(0);
+  const [editEwCost, setEditEwCost] = useState(0);
+  const [editEwDesc, setEditEwDesc] = useState('');
+
+  const startEditEw = (ew: ExtraWorkItem) => {
+    setEditingEwId(ew.id);
+    setEditEwTitle(ew.title);
+    setEditEwCategory(ew.category);
+    setEditEwQuoted(ew.quotedToClient);
+    setEditEwCost(ew.estimatedInternalCost);
+    setEditEwDesc(ew.description);
+  };
+
+  const saveEditEw = (id: string) => {
+    if (!editEwTitle.trim()) return;
+    updateExtraWorkItem(project.id, id, {
+      title: editEwTitle.trim(),
+      category: editEwCategory,
+      quotedToClient: Number(editEwQuoted) || 0,
+      estimatedInternalCost: Number(editEwCost) || 0,
+      description: editEwDesc.trim(),
+    });
+    setEditingEwId(null);
+  };
+
+  // Part payment editing state
+  const [editingPpId, setEditingPpId] = useState<string | null>(null);
+  const [editPpMilestone, setEditPpMilestone] = useState('');
+  const [editPpAmount, setEditPpAmount] = useState(0);
+  const [editPpDate, setEditPpDate] = useState('');
+  const [editPpMode, setEditPpMode] = useState<PartPayment['paymentMode']>('Bank Transfer');
+  const [editPpRef, setEditPpRef] = useState('');
+  const [editPpReceipt, setEditPpReceipt] = useState('');
+
+  const startEditPp = (pp: PartPayment) => {
+    setEditingPpId(pp.id);
+    setEditPpMilestone(pp.milestoneTitle);
+    setEditPpAmount(pp.amount);
+    setEditPpDate(pp.date);
+    setEditPpMode(pp.paymentMode);
+    setEditPpRef(pp.referenceNo || '');
+    setEditPpReceipt(pp.receiptNumber || '');
+  };
+
+  const saveEditPp = (id: string) => {
+    if (!editPpMilestone.trim()) return;
+    updatePartPayment(project.id, id, {
+      milestoneTitle: editPpMilestone.trim(),
+      amount: Number(editPpAmount) || 0,
+      date: editPpDate,
+      paymentMode: editPpMode,
+      referenceNo: editPpRef.trim(),
+      receiptNumber: editPpReceipt.trim(),
+    });
+    setEditingPpId(null);
+  };
 
   const handleAddExtraWork = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!ewTitle.trim()) return;
+    if (!ewTitle.trim()) {
+      setEwFormError('Please enter a title for the extra work order.');
+      return;
+    }
+    if (Number(ewQuoted) <= 0) {
+      setEwFormError('Billed amount to client must be greater than 0.');
+      return;
+    }
+    setEwFormError(null);
 
     addExtraWorkItem(project.id, {
       title: ewTitle.trim(),
@@ -49,10 +121,18 @@ export const Step6ExtraWorkPayments: React.FC<Step6ExtraWorkPaymentsProps> = ({ 
 
   const handleAddPartPayment = (e: React.FormEvent) => {
     e.preventDefault();
-    if (ppAmount <= 0) return;
+    if (!ppMilestone.trim()) {
+      setPpFormError('Please enter a milestone or payment description.');
+      return;
+    }
+    if (Number(ppAmount) <= 0) {
+      setPpFormError('Payment amount must be greater than 0.');
+      return;
+    }
+    setPpFormError(null);
 
     addPartPayment(project.id, {
-      milestoneTitle: ppMilestone.trim() || `Milestone ${(project.step6ExtraWork?.partPayments?.length || 0) + 2} Payment`,
+      milestoneTitle: ppMilestone.trim(),
       date: ppDate,
       amount: Number(ppAmount) || 0,
       paymentMode: ppMode,
@@ -75,9 +155,9 @@ export const Step6ExtraWorkPayments: React.FC<Step6ExtraWorkPaymentsProps> = ({ 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border border-neutral-200 rounded-xl p-5">
         <div>
           <div className="text-xs font-semibold text-emerald-800 uppercase tracking-wider">
-            Step 6 of 7 · Scope Additions & Progress Collections
+            Scope Additions &amp; Progress Collections
           </div>
-          <h2 className="text-xl font-bold text-neutral-900 mt-1">Extra Work & Running Part Payments</h2>
+          <h2 className="text-xl font-bold text-neutral-900 mt-1">Extra Work &amp; Running Part Payments</h2>
           <p className="text-xs text-neutral-500 mt-1">
             Add approved extra work to the project and quotation; track each client payment and monitor remaining balance.
           </p>
@@ -156,42 +236,150 @@ export const Step6ExtraWorkPayments: React.FC<Step6ExtraWorkPaymentsProps> = ({ 
                 No extra work orders recorded. Use the form below to add approved additions.
               </div>
             ) : (
-              project.step6ExtraWork.extraWorks.map(ew => (
-                <div key={ew.id} className="p-3 bg-neutral-50 rounded-lg border border-neutral-200 text-xs space-y-2">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <div className="font-bold text-neutral-900">{ew.title}</div>
-                      <div className="text-[11px] text-neutral-500">{ew.category} · Requested: {ew.requestedDate}</div>
+              project.step6ExtraWork.extraWorks.map(ew => {
+                const isEditing = editingEwId === ew.id;
+                if (isEditing) {
+                  return (
+                    <div key={ew.id} className="p-3 bg-emerald-50/80 rounded-lg border border-emerald-300 text-xs space-y-2.5">
+                      <div className="flex items-center justify-between font-bold text-emerald-950">
+                        <span>Edit Extra Work Order</span>
+                        <button
+                          type="button"
+                          onClick={() => setEditingEwId(null)}
+                          className="text-neutral-400 hover:text-neutral-600"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+
+                      <div>
+                        <label className="block text-[10px] text-neutral-600 mb-0.5">Title</label>
+                        <input
+                          type="text"
+                          value={editEwTitle}
+                          onChange={e => setEditEwTitle(e.target.value)}
+                          className="w-full px-2.5 py-1 text-xs bg-white border border-emerald-400 rounded font-semibold"
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-2">
+                        <div>
+                          <label className="block text-[10px] text-neutral-600 mb-0.5">Category</label>
+                          <select
+                            value={editEwCategory}
+                            onChange={e => setEditEwCategory(e.target.value as any)}
+                            className="w-full px-2 py-1 text-xs bg-white border border-emerald-300 rounded"
+                          >
+                            <option value="Hardscaping">Hardscaping</option>
+                            <option value="Planting & Flora">Planting & Flora</option>
+                            <option value="Water Feature">Water Feature</option>
+                            <option value="Irrigation Automation">Irrigation</option>
+                            <option value="Lighting">Lighting</option>
+                            <option value="Other">Other</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-[10px] text-neutral-600 mb-0.5">Billed ({currency})</label>
+                          <input
+                            type="number"
+                            value={editEwQuoted}
+                            onChange={e => setEditEwQuoted(Number(e.target.value))}
+                            className="w-full px-2 py-1 text-xs bg-white border border-emerald-300 rounded tabular-nums"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[10px] text-neutral-600 mb-0.5">Internal Cost ({currency})</label>
+                          <input
+                            type="number"
+                            value={editEwCost}
+                            onChange={e => setEditEwCost(Number(e.target.value))}
+                            className="w-full px-2 py-1 text-xs bg-white border border-emerald-300 rounded tabular-nums"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-[10px] text-neutral-600 mb-0.5">Scope Description</label>
+                        <input
+                          type="text"
+                          value={editEwDesc}
+                          onChange={e => setEditEwDesc(e.target.value)}
+                          className="w-full px-2.5 py-1 text-xs bg-white border border-emerald-300 rounded"
+                        />
+                      </div>
+
+                      <div className="flex items-center justify-end gap-1.5 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => saveEditEw(ew.id)}
+                          className="px-2.5 py-1 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 rounded flex items-center gap-1"
+                        >
+                          <Check className="w-3 h-3" /> Save Changes
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setEditingEwId(null)}
+                          className="px-2.5 py-1 text-xs font-medium text-neutral-600 bg-neutral-200 hover:bg-neutral-300 rounded flex items-center gap-1"
+                        >
+                          <X className="w-3 h-3" /> Cancel
+                        </button>
+                      </div>
+                    </div>
+                  );
+                }
+
+                return (
+                  <div key={ew.id} className="p-3 bg-neutral-50 rounded-lg border border-neutral-200 text-xs space-y-2 hover:border-emerald-200 transition-colors">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="font-bold text-neutral-900">{ew.title}</div>
+                        <div className="text-[11px] text-neutral-500">{ew.category} · Requested: {ew.requestedDate}</div>
+                      </div>
+
+                      <div className="flex items-start gap-2">
+                        <div className="text-right">
+                          <div className="font-bold text-emerald-800 tabular-nums">
+                            +{formatCurrency(ew.quotedToClient, currency)}
+                          </div>
+                          <div className="text-[10px] text-neutral-500 tabular-nums">
+                            Internal Cost: {formatCurrency(ew.estimatedInternalCost, currency)}
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-1.5 shrink-0 pt-0.5">
+                          <EditActionButton
+                            size="sm"
+                            onClick={() => startEditEw(ew)}
+                            title="Edit extra work"
+                          />
+                          <DeleteActionButton
+                            size="sm"
+                            onClick={() => deleteExtraWorkItem(project.id, ew.id)}
+                            title="Delete extra work"
+                          />
+                        </div>
+                      </div>
                     </div>
 
-                    <div className="text-right">
-                      <div className="font-bold text-emerald-800 tabular-nums">
-                        +{formatCurrency(ew.quotedToClient, currency)}
-                      </div>
-                      <div className="text-[10px] text-neutral-500 tabular-nums">
-                        Internal Cost: {formatCurrency(ew.estimatedInternalCost, currency)}
-                      </div>
+                    <p className="text-neutral-600">{ew.description}</p>
+
+                    <div className="flex items-center justify-between pt-1 border-t border-neutral-200">
+                      <span className="text-[11px] text-neutral-500">Approval Status:</span>
+                      <select
+                        value={ew.status}
+                        onChange={e => updateExtraWorkStatus(project.id, ew.id, e.target.value as any)}
+                        className="px-2 py-0.5 text-xs border border-neutral-300 rounded bg-white font-medium"
+                      >
+                        <option value="Requested">Requested (Pending Approval)</option>
+                        <option value="Client Approved">Client Approved</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Completed">Completed</option>
+                        <option value="Rejected">Rejected</option>
+                      </select>
                     </div>
                   </div>
-
-                  <p className="text-neutral-600">{ew.description}</p>
-
-                  <div className="flex items-center justify-between pt-1 border-t border-neutral-200">
-                    <span className="text-[11px] text-neutral-500">Approval Status:</span>
-                    <select
-                      value={ew.status}
-                      onChange={e => updateExtraWorkStatus(project.id, ew.id, e.target.value as any)}
-                      className="px-2 py-0.5 text-xs border border-neutral-300 rounded bg-white font-medium"
-                    >
-                      <option value="Requested">Requested (Pending Approval)</option>
-                      <option value="Client Approved">Client Approved</option>
-                      <option value="In Progress">In Progress</option>
-                      <option value="Completed">Completed</option>
-                      <option value="Rejected">Rejected</option>
-                    </select>
-                  </div>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
 
@@ -265,6 +453,12 @@ export const Step6ExtraWorkPayments: React.FC<Step6ExtraWorkPaymentsProps> = ({ 
               </div>
             </div>
 
+            {ewFormError && (
+              <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold">
+                {ewFormError}
+              </div>
+            )}
+
             <button
               type="submit"
               className="w-full py-1.5 text-xs font-semibold text-white bg-emerald-800 hover:bg-emerald-900 rounded-lg transition-colors"
@@ -296,7 +490,7 @@ export const Step6ExtraWorkPayments: React.FC<Step6ExtraWorkPaymentsProps> = ({ 
             {/* Advance payment card */}
             <div className="p-3 bg-emerald-50/50 rounded-lg border border-emerald-200 text-xs flex items-center justify-between">
               <div>
-                <div className="font-bold text-emerald-950">Step 4 Advance Received</div>
+                <div className="font-bold text-emerald-950">Mobilization Advance Received</div>
                 <div className="text-[11px] text-emerald-800">
                   {project.step4Planning.advancePaymentDate || 'Paid'} · {project.step4Planning.paymentMode}
                 </div>
@@ -310,25 +504,147 @@ export const Step6ExtraWorkPayments: React.FC<Step6ExtraWorkPaymentsProps> = ({ 
             </div>
 
             {/* Part payments */}
-            {(project.step6ExtraWork?.partPayments || []).map(p => (
-              <div key={p.id} className="p-3 bg-neutral-50 rounded-lg border border-neutral-200 text-xs flex items-center justify-between">
-                <div>
-                  <div className="font-bold text-neutral-900">{p.milestoneTitle}</div>
-                  <div className="text-[11px] text-neutral-500">
-                    {p.date} · {p.paymentMode} · Voucher: {p.receiptNumber}
-                  </div>
-                  {p.referenceNo && (
-                    <div className="text-[10px] text-neutral-500 font-mono">Txn: {p.referenceNo}</div>
-                  )}
-                </div>
-                <div className="text-right">
-                  <div className="font-bold text-emerald-800 text-sm tabular-nums">
-                    +{formatCurrency(p.amount, currency)}
-                  </div>
-                  <span className="text-[10px] text-emerald-700 font-medium">Receipt Cleared</span>
-                </div>
+            {(project.step6ExtraWork?.partPayments || []).length === 0 ? (
+              <div className="p-4 bg-neutral-50 rounded-lg text-center text-xs text-neutral-400 border border-dashed border-neutral-200">
+                No milestone part payments logged yet. Use the form below to record stage collections.
               </div>
-            ))}
+            ) : (
+              project.step6ExtraWork.partPayments.map(p => {
+                const isEditing = editingPpId === p.id;
+                if (isEditing) {
+                  return (
+                    <div key={p.id} className="p-3 bg-emerald-50/80 rounded-lg border border-emerald-300 text-xs space-y-2.5">
+                      <div className="flex items-center justify-between font-bold text-emerald-950">
+                        <span>Edit Part Payment</span>
+                        <button
+                          type="button"
+                          onClick={() => setEditingPpId(null)}
+                          className="text-neutral-400 hover:text-neutral-600"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+
+                      <div>
+                        <label className="block text-[10px] text-neutral-600 mb-0.5">Milestone Description</label>
+                        <input
+                          type="text"
+                          value={editPpMilestone}
+                          onChange={e => setEditPpMilestone(e.target.value)}
+                          className="w-full px-2.5 py-1 text-xs bg-white border border-emerald-400 rounded font-semibold"
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2">
+                        <div>
+                          <label className="block text-[10px] text-neutral-600 mb-0.5">Amount ({currency})</label>
+                          <input
+                            type="number"
+                            value={editPpAmount}
+                            onChange={e => setEditPpAmount(Number(e.target.value))}
+                            className="w-full px-2 py-1 text-xs bg-white border border-emerald-300 rounded tabular-nums"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[10px] text-neutral-600 mb-0.5">Payment Date</label>
+                          <input
+                            type="date"
+                            value={editPpDate}
+                            onChange={e => setEditPpDate(e.target.value)}
+                            className="w-full px-2 py-1 text-xs bg-white border border-emerald-300 rounded"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-2">
+                        <div>
+                          <label className="block text-[10px] text-neutral-600 mb-0.5">Mode</label>
+                          <select
+                            value={editPpMode}
+                            onChange={e => setEditPpMode(e.target.value as any)}
+                            className="w-full px-2 py-1 text-xs bg-white border border-emerald-300 rounded"
+                          >
+                            <option value="Bank Transfer">Bank Transfer (NEFT/IMPS)</option>
+                            <option value="UPI">UPI</option>
+                            <option value="Cheque">Cheque</option>
+                            <option value="Cash">Cash</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-[10px] text-neutral-600 mb-0.5">Reference No</label>
+                          <input
+                            type="text"
+                            value={editPpRef}
+                            onChange={e => setEditPpRef(e.target.value)}
+                            className="w-full px-2 py-1 text-xs bg-white border border-emerald-300 rounded"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[10px] text-neutral-600 mb-0.5">Receipt Voucher</label>
+                          <input
+                            type="text"
+                            value={editPpReceipt}
+                            onChange={e => setEditPpReceipt(e.target.value)}
+                            className="w-full px-2 py-1 text-xs bg-white border border-emerald-300 rounded"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-end gap-1.5 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => saveEditPp(p.id)}
+                          className="px-2.5 py-1 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 rounded flex items-center gap-1"
+                        >
+                          <Check className="w-3 h-3" /> Save Changes
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setEditingPpId(null)}
+                          className="px-2.5 py-1 text-xs font-medium text-neutral-600 bg-neutral-200 hover:bg-neutral-300 rounded flex items-center gap-1"
+                        >
+                          <X className="w-3 h-3" /> Cancel
+                        </button>
+                      </div>
+                    </div>
+                  );
+                }
+
+                return (
+                  <div key={p.id} className="p-3 bg-neutral-50 rounded-lg border border-neutral-200 text-xs flex items-center justify-between hover:border-emerald-200 transition-colors">
+                    <div>
+                      <div className="font-bold text-neutral-900">{p.milestoneTitle}</div>
+                      <div className="text-[11px] text-neutral-500">
+                        {p.date} · {p.paymentMode} · Voucher: {p.receiptNumber}
+                      </div>
+                      {p.referenceNo && (
+                        <div className="text-[10px] text-neutral-500 font-mono">Txn: {p.referenceNo}</div>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <div className="text-right">
+                        <div className="font-bold text-emerald-800 text-sm tabular-nums">
+                          +{formatCurrency(p.amount, currency)}
+                        </div>
+                        <span className="text-[10px] text-emerald-700 font-medium">Receipt Cleared</span>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <EditActionButton
+                          size="sm"
+                          onClick={() => startEditPp(p)}
+                          title="Edit payment"
+                        />
+                        <DeleteActionButton
+                          size="sm"
+                          onClick={() => deletePartPayment(project.id, p.id)}
+                          title="Delete payment"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
           </div>
 
           {/* Add Part Payment Form */}
@@ -402,6 +718,12 @@ export const Step6ExtraWorkPayments: React.FC<Step6ExtraWorkPaymentsProps> = ({ 
                 </div>
               </div>
             </div>
+
+            {ppFormError && (
+              <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold">
+                {ppFormError}
+              </div>
+            )}
 
             <button
               type="submit"

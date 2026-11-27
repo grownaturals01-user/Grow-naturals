@@ -2,6 +2,7 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { LandscapingProject, QuotationLineItem } from '../types/landscaping';
 import { calculateQuotationSummary, formatCurrency } from '../utils/calculations';
+import { BRAND_LOGO_ALT, BRAND_LOGO_PATH, loadBrandLogoDataUrl } from '../utils/brandLogo';
 
 export interface PdfServiceOptions {
   companyName?: string;
@@ -43,9 +44,29 @@ export const DEFAULT_COMPANY_DETAILS: PdfServiceOptions = {
  */
 export class PdfQuotationService {
   /**
-   * Helper to draw a crisp vector botanical logo emblem in jsPDF
+   * Helper to draw the Grow Naturals logo (or fallback vector emblem) in jsPDF.
+   * Returns the horizontal width occupied so header text aligns cleanly.
    */
-  private static drawBrandEmblem(doc: jsPDF, x: number, y: number, size: number = 16): void {
+  private static drawBrandEmblem(
+    doc: jsPDF,
+    x: number,
+    y: number,
+    size: number = 16,
+    logoDataUrl?: string | null
+  ): number {
+    if (logoDataUrl) {
+      try {
+        const badgeW = 46;
+        const badgeH = 14.5;
+        doc.setFillColor(255, 255, 255);
+        doc.roundedRect(x, y + 1, badgeW, badgeH, 2.2, 2.2, 'F');
+        doc.addImage(logoDataUrl, 'JPEG', x + 1.5, y + 2.8, 43, 10.8);
+        return badgeW;
+      } catch {
+        // Fallback to vector emblem below
+      }
+    }
+
     // Outer rounded square container in dark forest emerald
     doc.setFillColor(15, 61, 35); // #0f3d23
     doc.roundedRect(x, y, size, size, 2.5, 2.5, 'F');
@@ -72,6 +93,7 @@ export class PdfQuotationService {
     // Top sprout bud (gold)
     doc.setFillColor(251, 191, 36); // Amber 400
     doc.circle(cx, cy - 3.8, 1.4, 'F');
+    return size;
   }
 
   /**
@@ -80,7 +102,8 @@ export class PdfQuotationService {
    */
   public static createQuotationPdfDoc(
     project: LandscapingProject,
-    userOptions?: PdfServiceOptions
+    userOptions?: PdfServiceOptions,
+    logoDataUrl?: string | null
   ): jsPDF {
     const options: PdfServiceOptions = {
       ...DEFAULT_COMPANY_DETAILS,
@@ -127,15 +150,15 @@ export class PdfQuotationService {
     doc.setFillColor(245, 158, 11); // Amber 500
     doc.rect(0, bannerHeight, pageWidth, 1.2, 'F');
 
-    // Draw Vector Logo Emblem
-    this.drawBrandEmblem(doc, margin, 6.5, 17);
+    // Draw Logo Emblem
+    const emblemWidth = this.drawBrandEmblem(doc, margin, 6.5, 17, logoDataUrl);
 
     // Company Brand Name & Tagline
-    const textStartX = margin + 21;
+    const textStartX = margin + emblemWidth + 4;
     doc.setTextColor(255, 255, 255);
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(14.5);
-    doc.text(options.companyName || 'TerraFlow Landscaping & Contracting', textStartX, 12.5);
+    doc.setFontSize(13.5);
+    doc.text(options.companyName || 'Grow Naturals Landscaping', textStartX, 12.5, { maxWidth: 82 });
 
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(7.8);
@@ -345,6 +368,18 @@ export class PdfQuotationService {
     const tableBody: any[] = [];
     let itemNumber = 1;
 
+    const formatBoqCellText = (item: QuotationLineItem, fallbackSpec?: string) => {
+      const attrs = [
+        item.size ? `Size: ${item.size}` : '',
+        item.color ? `Color: ${item.color}` : '',
+        item.variety ? `Variety: ${item.variety}` : '',
+      ]
+        .filter(Boolean)
+        .join(' · ');
+      const specText = item.spec || fallbackSpec || '';
+      return [item.name, attrs, specText].filter(Boolean).join('\n');
+    };
+
     // 1. Materials Section
     if (materialItems.length > 0) {
       const catTotal = materialItems.reduce((s, it) => s + it.total, 0);
@@ -358,7 +393,7 @@ export class PdfQuotationService {
       materialItems.forEach(item => {
         tableBody.push([
           itemNumber++,
-          `${item.name}\n${item.spec || ''}`.trim(),
+          formatBoqCellText(item),
           'Material',
           `${item.quantity} ${item.unit}`,
           fmt(item.unitPrice),
@@ -380,7 +415,7 @@ export class PdfQuotationService {
       plantItems.forEach(item => {
         tableBody.push([
           itemNumber++,
-          `${item.name}\n${item.spec || ''}`.trim(),
+          formatBoqCellText(item),
           'Plant / Turf',
           `${item.quantity} ${item.unit}`,
           fmt(item.unitPrice),
@@ -402,7 +437,7 @@ export class PdfQuotationService {
       potItems.forEach(item => {
         tableBody.push([
           itemNumber++,
-          `${item.name}\n${item.spec || ''}`.trim(),
+          formatBoqCellText(item),
           'Planter',
           `${item.quantity} ${item.unit}`,
           fmt(item.unitPrice),
@@ -424,7 +459,7 @@ export class PdfQuotationService {
       labourItems.forEach(item => {
         tableBody.push([
           itemNumber++,
-          `${item.name}\n${item.spec || 'Skilled landscaping & masonry artisans'}`.trim(),
+          formatBoqCellText(item, 'Skilled landscaping & masonry artisans'),
           'Labour / Trade',
           `${item.quantity} ${item.unit}`,
           fmt(item.unitPrice),
@@ -446,7 +481,7 @@ export class PdfQuotationService {
       transportItems.forEach(item => {
         tableBody.push([
           itemNumber++,
-          `${item.name}\n${item.spec || ''}`.trim(),
+          formatBoqCellText(item),
           'Logistics',
           `${item.quantity} ${item.unit}`,
           fmt(item.unitPrice),
@@ -468,7 +503,7 @@ export class PdfQuotationService {
       miscItems.forEach(item => {
         tableBody.push([
           itemNumber++,
-          `${item.name}\n${item.spec || ''}`.trim(),
+          formatBoqCellText(item),
           'Ancillary',
           `${item.quantity} ${item.unit}`,
           fmt(item.unitPrice),
@@ -740,7 +775,8 @@ export class PdfQuotationService {
     options?: PdfServiceOptions,
     fileName?: string
   ): Promise<void> {
-    const doc = this.createQuotationPdfDoc(project, options);
+    const logoDataUrl = await loadBrandLogoDataUrl();
+    const doc = this.createQuotationPdfDoc(project, options, logoDataUrl);
     const safeName = (
       fileName ||
       `Quotation_${project.code}_${project.step3Quotation.quotationNumber}.pdf`
@@ -755,7 +791,8 @@ export class PdfQuotationService {
     project: LandscapingProject,
     options?: PdfServiceOptions
   ): Promise<string> {
-    const doc = this.createQuotationPdfDoc(project, options);
+    const logoDataUrl = await loadBrandLogoDataUrl();
+    const doc = this.createQuotationPdfDoc(project, options, logoDataUrl);
     const blob = doc.output('blob');
     return URL.createObjectURL(blob);
   }
@@ -776,11 +813,7 @@ export class PdfQuotationService {
     const summary = calculateQuotationSummary(quote.items, quote.taxPercent, quote.discountAmount);
     const currency = project.currency || '₹';
 
-    const printWindow = window.open('', '_blank');
-    if (!printWindow) {
-      window.print();
-      return;
-    }
+    // Generate printable HTML and render inside an isolated hidden iframe (iframe-sandbox safe)
 
     const html = `
       <!DOCTYPE html>
@@ -788,7 +821,8 @@ export class PdfQuotationService {
         <head>
           <title>${quote.quotationNumber} - ${project.title} - Quotation</title>
           <style>
-            body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; margin: 24px; color: #1e293b; font-size: 11px; line-height: 1.45; }
+            @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+            body { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 24px; color: #1e293b; font-size: 11px; line-height: 1.45; }
             .header { display: flex; justify-content: space-between; border-bottom: 2px solid #047857; padding-bottom: 14px; margin-bottom: 16px; }
             .brand { font-size: 18px; font-weight: bold; color: #064e3b; }
             .tagline { font-size: 10px; color: #047857; margin-top: 2px; }
@@ -819,6 +853,7 @@ export class PdfQuotationService {
         <body>
           <div class="header">
             <div>
+              <img src="${BRAND_LOGO_PATH}" alt="${BRAND_LOGO_ALT}" style="height: 38px; width: auto; object-fit: contain; margin-bottom: 4px; display: block;" />
               <div class="brand">${options.companyName}</div>
               <div class="tagline">${options.tagline}</div>
               <div class="contact-meta">${options.companyAddress} · Tel: ${options.companyPhone}</div>
@@ -952,11 +987,46 @@ export class PdfQuotationService {
       </html>
     `;
 
-    printWindow.document.write(html);
-    printWindow.document.close();
-    printWindow.focus();
-    setTimeout(() => {
-      printWindow.print();
-    }, 400);
+    try {
+      const iframe = document.createElement('iframe');
+      iframe.setAttribute('aria-hidden', 'true');
+      iframe.style.position = 'fixed';
+      iframe.style.right = '0';
+      iframe.style.bottom = '0';
+      iframe.style.width = '0';
+      iframe.style.height = '0';
+      iframe.style.border = '0';
+      iframe.srcdoc = html;
+      document.body.appendChild(iframe);
+
+      const cleanup = () => {
+        setTimeout(() => {
+          if (iframe.parentNode) {
+            iframe.parentNode.removeChild(iframe);
+          }
+        }, 1500);
+      };
+
+      iframe.onload = () => {
+        setTimeout(() => {
+          try {
+            const win = iframe.contentWindow;
+            if (!win) {
+              this.downloadQuotationPdf(project, userOptions);
+              cleanup();
+              return;
+            }
+            win.focus();
+            win.print();
+          } catch {
+            this.downloadQuotationPdf(project, userOptions);
+          } finally {
+            cleanup();
+          }
+        }, 250);
+      };
+    } catch {
+      this.downloadQuotationPdf(project, userOptions);
+    }
   }
 }

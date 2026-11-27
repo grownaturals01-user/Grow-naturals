@@ -37,6 +37,11 @@ import warrantiesRouter from './routes/warranties.js';
 import purchaseReturnsRouter from './routes/purchaseReturns.js';
 import stockAdjustmentsRouter from './routes/stockAdjustments.js';
 import variantAttributesRouter from './routes/variantAttributes.js';
+import aiRouter from './routes/ai.js';
+import callLogsRouter from './routes/callLogs.js';
+import workspaceStateRouter from './routes/workspaceState.js';
+import mapsRouter from './routes/maps.js';
+import resourcesRouter from './routes/resources.js';
 
 dotenv.config();
 
@@ -94,6 +99,11 @@ app.use('/api/warranties', warrantiesRouter);
 app.use('/api/purchase-returns', purchaseReturnsRouter);
 app.use('/api/stock-adjustments', stockAdjustmentsRouter);
 app.use('/api/variant-attributes', variantAttributesRouter);
+app.use('/api/ai', aiRouter);
+app.use('/api/call-logs', callLogsRouter);
+app.use('/api/workspace-state', workspaceStateRouter);
+app.use('/api/maps', mapsRouter);
+app.use('/api/resources', resourcesRouter);
 
 // Error handler
 app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {

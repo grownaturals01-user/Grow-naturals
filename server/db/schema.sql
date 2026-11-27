@@ -499,3 +499,31 @@ CREATE TABLE IF NOT EXISTS variant_attributes (
 );
 CREATE INDEX IF NOT EXISTS idx_variant_attributes_biz ON variant_attributes(business_id);
 
+-- 29. Landscaping Call Logs
+CREATE TABLE IF NOT EXISTS call_logs (
+  id VARCHAR(64) PRIMARY KEY,
+  business_id VARCHAR(64) DEFAULT 'grow-naturals' REFERENCES businesses(id),
+  contact_name VARCHAR(255) NOT NULL,
+  phone VARCHAR(32) NOT NULL,
+  call_type VARCHAR(32) DEFAULT 'incoming',
+  duration_seconds INTEGER DEFAULT 0,
+  outcome VARCHAR(64) DEFAULT '',
+  notes TEXT DEFAULT '',
+  project_id VARCHAR(64) DEFAULT '',
+  timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  data JSONB DEFAULT '{}'::jsonb,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_call_logs_biz ON call_logs(business_id);
+CREATE INDEX IF NOT EXISTS idx_call_logs_phone ON call_logs(phone);
+
+-- 30. Landscaping Workspace State (Full Portfolio State Sync)
+CREATE TABLE IF NOT EXISTS workspace_states (
+  id VARCHAR(64) PRIMARY KEY,
+  business_id VARCHAR(64) DEFAULT 'grow-naturals' REFERENCES businesses(id),
+  state JSONB NOT NULL DEFAULT '{}'::jsonb,
+  saved_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_workspace_states_biz ON workspace_states(business_id);

@@ -22,7 +22,10 @@ import {
   User,
   ShieldCheck,
   Check,
+  Pencil,
 } from 'lucide-react';
+import { AdaptiveModalShell } from '../common/AdaptiveModalShell';
+import { EditActionButton, DeleteActionButton } from '../common/ActionIconButtons';
 
 interface VendorPriceComparisonProps {
   project: LandscapingProject;
@@ -35,7 +38,16 @@ export const VendorPriceComparison: React.FC<VendorPriceComparisonProps> = ({
   onClose,
   isModal = false,
 }) => {
-  const { addMaterialComparison, deleteMaterialComparison, addVendorQuote, awardVendorQuote, currency } = useProjects();
+  const {
+    addMaterialComparison,
+    updateMaterialComparison,
+    deleteMaterialComparison,
+    addVendorQuote,
+    updateVendorQuote,
+    deleteVendorQuote,
+    awardVendorQuote,
+    currency,
+  } = useProjects();
   const comparisons = project.vendorComparisons || [];
 
   const [expandedMaterialId, setExpandedMaterialId] = useState<string | null>(
@@ -43,6 +55,27 @@ export const VendorPriceComparison: React.FC<VendorPriceComparisonProps> = ({
   );
   const [showAddMaterialModal, setShowAddMaterialModal] = useState(false);
   const [showAddQuoteModalFor, setShowAddQuoteModalFor] = useState<string | null>(null);
+
+  // Edit & Delete State for Materials and Quotes
+  const [editingMaterial, setEditingMaterial] = useState<MaterialComparison | null>(null);
+  const [editMatName, setEditMatName] = useState('');
+  const [editMatCategory, setEditMatCategory] = useState<MaterialComparison['category']>('Plants & Trees');
+  const [editMatQty, setEditMatQty] = useState<number>(100);
+  const [editMatUnit, setEditMatUnit] = useState('sq.ft');
+  const [editMatBudget, setEditMatBudget] = useState<number>(50);
+  const [editMatNotes, setEditMatNotes] = useState('');
+  const [deleteConfirmMaterial, setDeleteConfirmMaterial] = useState<MaterialComparison | null>(null);
+
+  const [editingQuoteTarget, setEditingQuoteTarget] = useState<{ materialId: string; quote: VendorQuoteItem } | null>(null);
+  const [editVendorName, setEditVendorName] = useState('');
+  const [editContactPerson, setEditContactPerson] = useState('');
+  const [editVendorPhone, setEditVendorPhone] = useState('');
+  const [editUnitPrice, setEditUnitPrice] = useState<number>(40);
+  const [editFreight, setEditFreight] = useState<number>(0);
+  const [editLeadTime, setEditLeadTime] = useState<number>(2);
+  const [editQualityRating, setEditQualityRating] = useState<number>(5);
+  const [editQuoteNotes, setEditQuoteNotes] = useState('');
+  const [deleteConfirmQuote, setDeleteConfirmQuote] = useState<{ materialId: string; quote: VendorQuoteItem } | null>(null);
 
   // Form states for New Material
   const [newMatName, setNewMatName] = useState('');
@@ -130,6 +163,58 @@ export const VendorPriceComparison: React.FC<VendorPriceComparisonProps> = ({
     setNewContactPerson('');
     setNewVendorPhone('');
     setShowAddQuoteModalFor(null);
+  };
+
+  const handleOpenEditMaterial = (mat: MaterialComparison) => {
+    setEditingMaterial(mat);
+    setEditMatName(mat.materialName);
+    setEditMatCategory(mat.category);
+    setEditMatQty(mat.requiredQuantity);
+    setEditMatUnit(mat.unit);
+    setEditMatBudget(mat.budgetUnitPrice);
+    setEditMatNotes(mat.notes || '');
+  };
+
+  const handleSaveEditMaterial = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingMaterial || !editMatName.trim()) return;
+    updateMaterialComparison(project.id, editingMaterial.id, {
+      materialName: editMatName.trim(),
+      category: editMatCategory,
+      requiredQuantity: Number(editMatQty) || 1,
+      unit: editMatUnit.trim() || 'units',
+      budgetUnitPrice: Number(editMatBudget) || 0,
+      notes: editMatNotes.trim(),
+    });
+    setEditingMaterial(null);
+  };
+
+  const handleOpenEditQuote = (materialId: string, q: VendorQuoteItem) => {
+    setEditingQuoteTarget({ materialId, quote: q });
+    setEditVendorName(q.vendorName);
+    setEditContactPerson(q.contactPerson || '');
+    setEditVendorPhone(q.phone || '');
+    setEditUnitPrice(q.unitPrice);
+    setEditFreight(q.deliveryFreightCost || 0);
+    setEditLeadTime(q.leadTimeDays || 1);
+    setEditQualityRating(q.qualityRating || 5);
+    setEditQuoteNotes(q.notes || '');
+  };
+
+  const handleSaveEditQuote = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingQuoteTarget || !editVendorName.trim()) return;
+    updateVendorQuote(project.id, editingQuoteTarget.materialId, editingQuoteTarget.quote.id, {
+      vendorName: editVendorName.trim(),
+      contactPerson: editContactPerson.trim(),
+      phone: editVendorPhone.trim(),
+      unitPrice: Number(editUnitPrice) || 0,
+      deliveryFreightCost: Number(editFreight) || 0,
+      leadTimeDays: Number(editLeadTime) || 1,
+      qualityRating: Number(editQualityRating) || 5,
+      notes: editQuoteNotes.trim(),
+    });
+    setEditingQuoteTarget(null);
   };
 
   const handleExportCsv = () => {
@@ -352,21 +437,24 @@ export const VendorPriceComparison: React.FC<VendorPriceComparisonProps> = ({
                           e.stopPropagation();
                           setShowAddQuoteModalFor(mat.id);
                         }}
-                        className="px-2.5 py-1 text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors border border-emerald-200"
+                        className="px-2.5 py-1 text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors border border-emerald-200 cursor-pointer"
                       >
                         + Add Quote
                       </button>
-                      <button
-                        type="button"
+                      <EditActionButton
                         onClick={e => {
                           e.stopPropagation();
-                          deleteMaterialComparison(project.id, mat.id);
+                          handleOpenEditMaterial(mat);
                         }}
-                        className="p-1 text-neutral-400 hover:text-rose-600 transition-colors"
+                        title="Edit material"
+                      />
+                      <DeleteActionButton
+                        onClick={e => {
+                          e.stopPropagation();
+                          setDeleteConfirmMaterial(mat);
+                        }}
                         title="Delete material"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                      />
                       {isExpanded ? <ChevronUp className="w-4 h-4 text-neutral-500" /> : <ChevronDown className="w-4 h-4 text-neutral-500" />}
                     </div>
                   </div>
@@ -390,8 +478,8 @@ export const VendorPriceComparison: React.FC<VendorPriceComparisonProps> = ({
                         </button>
                       </div>
                     ) : (
-                      <div className="overflow-x-auto border border-neutral-200 rounded-xl">
-                        <table className="w-full text-left text-xs">
+                      <div className="overflow-x-auto no-scrollbar border border-neutral-200 rounded-xl">
+                        <table className="w-full min-w-[800px] text-left text-xs">
                           <thead className="bg-neutral-50 text-neutral-600 font-semibold border-b border-neutral-200">
                             <tr>
                               <th className="py-2.5 px-3">Vendor / Nursery</th>
@@ -477,20 +565,32 @@ export const VendorPriceComparison: React.FC<VendorPriceComparisonProps> = ({
                                   </td>
 
                                   <td className="py-3 px-3 text-center">
-                                    {isAwarded ? (
-                                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 bg-emerald-100 px-2.5 py-1 rounded-lg">
-                                        <Check className="w-3.5 h-3.5 text-emerald-700" />
-                                        <span>Selected</span>
-                                      </span>
-                                    ) : (
-                                      <button
-                                        type="button"
-                                        onClick={() => awardVendorQuote(project.id, mat.id, q.id)}
-                                        className="px-2.5 py-1 text-[11px] font-semibold text-neutral-700 hover:text-emerald-800 bg-white hover:bg-emerald-50 border border-neutral-300 hover:border-emerald-300 rounded-lg transition-colors"
-                                      >
-                                        Award Quote
-                                      </button>
-                                    )}
+                                    <div className="flex items-center justify-center gap-1.5">
+                                      {isAwarded ? (
+                                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 bg-emerald-100 px-2.5 py-1 rounded-lg">
+                                          <Check className="w-3.5 h-3.5 text-emerald-700" />
+                                          <span>Selected</span>
+                                        </span>
+                                      ) : (
+                                        <button
+                                          type="button"
+                                          onClick={() => awardVendorQuote(project.id, mat.id, q.id)}
+                                          className="px-2.5 py-1 text-[11px] font-semibold text-neutral-700 hover:text-emerald-800 bg-white hover:bg-emerald-50 border border-neutral-300 hover:border-emerald-300 rounded-lg transition-colors cursor-pointer"
+                                        >
+                                          Award Quote
+                                        </button>
+                                      )}
+                                      <EditActionButton
+                                        size="sm"
+                                        onClick={() => handleOpenEditQuote(mat.id, q)}
+                                        title="Edit vendor quote"
+                                      />
+                                      <DeleteActionButton
+                                        size="sm"
+                                        onClick={() => setDeleteConfirmQuote({ materialId: mat.id, quote: q })}
+                                        title="Delete vendor quote"
+                                      />
+                                    </div>
                                   </td>
                                 </tr>
                               );
@@ -507,258 +607,564 @@ export const VendorPriceComparison: React.FC<VendorPriceComparisonProps> = ({
         </div>
       )}
 
-      {/* Modal: Add Material */}
+      {/* Popup Modal: Add Material */}
       {showAddMaterialModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-neutral-200 space-y-4">
-            <div className="flex items-center justify-between border-b border-neutral-100 pb-3">
-              <h3 className="text-sm font-bold text-neutral-900">Add Material for Price Comparison</h3>
+        <AdaptiveModalShell
+          isOpen={showAddMaterialModal}
+          onClose={() => setShowAddMaterialModal(false)}
+          title="Add Material"
+          subtitle="Setup nursery or building items for price comparison"
+          icon={<Scale className="w-5 h-5 text-[#6B4E1B]" />}
+          defaultMode="popup"
+          popupWidth="max-w-2xl"
+          footer={
+            <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3 w-full">
               <button
                 type="button"
                 onClick={() => setShowAddMaterialModal(false)}
-                className="p-1 text-neutral-400 hover:text-neutral-700 rounded-lg"
+                className="px-4 py-2.5 rounded-full font-bold text-xs text-[#5C6661] hover:text-[#1E2522] bg-[#FAF8F4] hover:bg-[#F7F3EC] border border-[#EAE5DC] transition-all text-center cursor-pointer"
               >
-                <X className="w-5 h-5" />
+                Cancel
+              </button>
+              <button
+                type="submit"
+                form="add-material-form"
+                className="px-6 py-2.5 rounded-full font-bold text-xs text-white bg-black hover:bg-[#1E1E1E] transition-all shadow-sm text-center cursor-pointer"
+              >
+                Create Material
               </button>
             </div>
+          }
+        >
+          <form id="add-material-form" onSubmit={handleCreateMaterial} className="space-y-4 text-xs">
+            <div>
+              <label className="font-semibold text-neutral-700 block mb-1">Material Name & Specification</label>
+              <input
+                type="text"
+                required
+                placeholder="e.g., Natural Slate Stepping Stones, Foxtail Palms"
+                value={newMatName}
+                onChange={e => setNewMatName(e.target.value)}
+                className="w-full px-3 py-2 border border-[#EAE5DC] rounded-xl bg-white focus:outline-none focus:ring-1 focus:ring-[#143D2B] font-medium"
+              />
+            </div>
 
-            <form onSubmit={handleCreateMaterial} className="space-y-3 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="font-semibold text-neutral-700 block mb-1">Material Name & Specification</label>
+                <label className="font-semibold text-neutral-700 block mb-1">Category</label>
+                <select
+                  value={newMatCategory}
+                  onChange={e => setNewMatCategory(e.target.value as any)}
+                  className="w-full px-3 py-2 border border-[#EAE5DC] rounded-xl bg-[#FAF8F4] font-semibold text-[#1E2522]"
+                >
+                  <option value="Plants & Trees">Plants & Trees</option>
+                  <option value="Turf & Grass">Turf & Grass</option>
+                  <option value="Soil & Manure">Soil & Manure</option>
+                  <option value="Hardscape & Stone">Hardscape & Stone</option>
+                  <option value="Pipes & Irrigation">Pipes & Irrigation</option>
+                  <option value="Pots & Planters">Pots & Planters</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="font-semibold text-neutral-700 block mb-1">Unit of Measure</label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g., Natural Slate Stepping Stones, Foxtail Palms"
-                  value={newMatName}
-                  onChange={e => setNewMatName(e.target.value)}
-                  className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-700 font-medium"
+                  placeholder="e.g., sq.ft, truck, nos, pcs"
+                  value={newMatUnit}
+                  onChange={e => setNewMatUnit(e.target.value)}
+                  className="w-full px-3 py-2 border border-[#EAE5DC] rounded-xl bg-white focus:outline-none focus:ring-1 focus:ring-[#143D2B] font-medium"
                 />
               </div>
+            </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="font-semibold text-neutral-700 block mb-1">Category</label>
-                  <select
-                    value={newMatCategory}
-                    onChange={e => setNewMatCategory(e.target.value as any)}
-                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg bg-white focus:outline-none focus:ring-1 focus:ring-emerald-700 font-medium"
-                  >
-                    <option value="Plants & Trees">Plants & Trees</option>
-                    <option value="Turf & Grass">Turf & Grass</option>
-                    <option value="Soil & Manure">Soil & Manure</option>
-                    <option value="Hardscape & Stone">Hardscape & Stone</option>
-                    <option value="Pipes & Irrigation">Pipes & Irrigation</option>
-                    <option value="Pots & Planters">Pots & Planters</option>
-                    <option value="Other">Other</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="font-semibold text-neutral-700 block mb-1">Unit of Measure</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g., sq.ft, truck, nos, pcs"
-                    value={newMatUnit}
-                    onChange={e => setNewMatUnit(e.target.value)}
-                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-700 font-medium"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="font-semibold text-neutral-700 block mb-1">Required Quantity</label>
-                  <input
-                    type="number"
-                    min="1"
-                    required
-                    value={newMatQty}
-                    onChange={e => setNewMatQty(Number(e.target.value))}
-                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-700 font-medium"
-                  />
-                </div>
-
-                <div>
-                  <label className="font-semibold text-neutral-700 block mb-1">Budget Unit Price ({currency})</label>
-                  <input
-                    type="number"
-                    min="0"
-                    required
-                    value={newMatBudget}
-                    onChange={e => setNewMatBudget(Number(e.target.value))}
-                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-700 font-medium"
-                  />
-                </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="font-semibold text-neutral-700 block mb-1">Required Quantity</label>
+                <input
+                  type="number"
+                  min="1"
+                  required
+                  value={newMatQty}
+                  onChange={e => setNewMatQty(Number(e.target.value))}
+                  className="w-full px-3 py-2 border border-[#EAE5DC] rounded-xl bg-white focus:outline-none focus:ring-1 focus:ring-[#143D2B] font-medium"
+                />
               </div>
 
               <div>
-                <label className="font-semibold text-neutral-700 block mb-1">Notes / Specs (Optional)</label>
+                <label className="font-semibold text-neutral-700 block mb-1">Budget Unit Price ({currency})</label>
                 <input
-                  type="text"
-                  placeholder="e.g., 6ft height, pest-free certification required"
-                  value={newMatNotes}
-                  onChange={e => setNewMatNotes(e.target.value)}
-                  className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-700 font-medium"
+                  type="number"
+                  min="0"
+                  required
+                  value={newMatBudget}
+                  onChange={e => setNewMatBudget(Number(e.target.value))}
+                  className="w-full px-3 py-2 border border-[#EAE5DC] rounded-xl bg-white focus:outline-none focus:ring-1 focus:ring-[#143D2B] font-medium"
                 />
               </div>
+            </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-neutral-100">
-                <button
-                  type="button"
-                  onClick={() => setShowAddMaterialModal(false)}
-                  className="px-3 py-1.5 font-semibold text-neutral-600 bg-white border border-neutral-200 rounded-lg"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-1.5 font-semibold text-white bg-emerald-800 hover:bg-emerald-900 rounded-lg"
-                >
-                  Create Material
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+            <div>
+              <label className="font-semibold text-neutral-700 block mb-1">Notes / Specs (Optional)</label>
+              <input
+                type="text"
+                placeholder="e.g., 6ft height, pest-free certification required"
+                value={newMatNotes}
+                onChange={e => setNewMatNotes(e.target.value)}
+                className="w-full px-3 py-2 border border-[#EAE5DC] rounded-xl bg-white focus:outline-none focus:ring-1 focus:ring-[#143D2B] font-medium"
+              />
+            </div>
+          </form>
+        </AdaptiveModalShell>
       )}
 
-      {/* Modal: Add Quote */}
+      {/* Popup Modal: Add Quote */}
       {showAddQuoteModalFor && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-neutral-200 space-y-4">
-            <div className="flex items-center justify-between border-b border-neutral-100 pb-3">
-              <div>
-                <h3 className="text-sm font-bold text-neutral-900">Add Supplier Quote</h3>
-                <p className="text-[11px] text-neutral-500">
-                  {comparisons.find(m => m.id === showAddQuoteModalFor)?.materialName}
-                </p>
-              </div>
+        <AdaptiveModalShell
+          isOpen={!!showAddQuoteModalFor}
+          onClose={() => setShowAddQuoteModalFor(null)}
+          title="Supplier Quote"
+          subtitle={comparisons.find(m => m.id === showAddQuoteModalFor)?.materialName}
+          icon={<Truck className="w-5 h-5 text-[#184B8C]" />}
+          defaultMode="popup"
+          popupWidth="max-w-2xl"
+          footer={
+            <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3 w-full">
               <button
                 type="button"
                 onClick={() => setShowAddQuoteModalFor(null)}
-                className="p-1 text-neutral-400 hover:text-neutral-700 rounded-lg"
+                className="px-4 py-2.5 rounded-full font-bold text-xs text-[#5C6661] hover:text-[#1E2522] bg-[#FAF8F4] hover:bg-[#F7F3EC] border border-[#EAE5DC] transition-all text-center cursor-pointer"
               >
-                <X className="w-5 h-5" />
+                Cancel
+              </button>
+              <button
+                type="submit"
+                form="add-quote-form"
+                className="px-6 py-2.5 rounded-full font-bold text-xs text-white bg-black hover:bg-[#1E1E1E] transition-all shadow-sm text-center cursor-pointer"
+              >
+                Save Quote
               </button>
             </div>
+          }
+        >
+          <form id="add-quote-form" onSubmit={e => handleCreateQuote(e, showAddQuoteModalFor)} className="space-y-4 text-xs">
+            <div>
+              <label className="font-semibold text-neutral-700 block mb-1">Vendor / Nursery Name</label>
+              <input
+                type="text"
+                required
+                placeholder="e.g., Sri Lakshmi Nursery & Farms"
+                value={newVendorName}
+                onChange={e => setNewVendorName(e.target.value)}
+                className="w-full px-3 py-2 border border-[#EAE5DC] rounded-xl bg-white focus:outline-none focus:ring-1 focus:ring-[#143D2B] font-medium"
+              />
+            </div>
 
-            <form onSubmit={e => handleCreateQuote(e, showAddQuoteModalFor)} className="space-y-3 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="font-semibold text-neutral-700 block mb-1">Vendor / Nursery Name</label>
+                <label className="font-semibold text-neutral-700 block mb-1">Contact Person</label>
+                <input
+                  type="text"
+                  placeholder="e.g., Rajesh Sharma"
+                  value={newContactPerson}
+                  onChange={e => setNewContactPerson(e.target.value)}
+                  className="w-full px-3 py-2 border border-[#EAE5DC] rounded-xl bg-white focus:outline-none focus:ring-1 focus:ring-[#143D2B] font-medium"
+                />
+              </div>
+              <div>
+                <label className="font-semibold text-neutral-700 block mb-1">Phone Number</label>
+                <input
+                  type="text"
+                  placeholder="e.g., +91 98450 12345"
+                  value={newVendorPhone}
+                  onChange={e => setNewVendorPhone(e.target.value)}
+                  className="w-full px-3 py-2 border border-[#EAE5DC] rounded-xl bg-white focus:outline-none focus:ring-1 focus:ring-[#143D2B] font-medium"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="font-semibold text-neutral-700 block mb-1">Quoted Unit Price ({currency})</label>
+                <input
+                  type="number"
+                  min="0"
+                  step="0.1"
+                  required
+                  value={newUnitPrice}
+                  onChange={e => setNewUnitPrice(Number(e.target.value))}
+                  className="w-full px-3 py-2 border border-[#EAE5DC] rounded-xl bg-white focus:outline-none focus:ring-1 focus:ring-[#143D2B] font-medium"
+                />
+              </div>
+              <div>
+                <label className="font-semibold text-neutral-700 block mb-1">Delivery / Freight ({currency})</label>
+                <input
+                  type="number"
+                  min="0"
+                  value={newFreight}
+                  onChange={e => setNewFreight(Number(e.target.value))}
+                  className="w-full px-3 py-2 border border-[#EAE5DC] rounded-xl bg-white focus:outline-none focus:ring-1 focus:ring-[#143D2B] font-medium"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="font-semibold text-neutral-700 block mb-1">Delivery Lead Time (Days)</label>
+                <input
+                  type="number"
+                  min="1"
+                  value={newLeadTime}
+                  onChange={e => setNewLeadTime(Number(e.target.value))}
+                  className="w-full px-3 py-2 border border-[#EAE5DC] rounded-xl bg-white focus:outline-none focus:ring-1 focus:ring-[#143D2B] font-medium"
+                />
+              </div>
+              <div>
+                <label className="font-semibold text-neutral-700 block mb-1">Quality Grade (1-5 Stars)</label>
+                <select
+                  value={newQualityRating}
+                  onChange={e => setNewQualityRating(Number(e.target.value))}
+                  className="w-full px-3 py-2 border border-[#EAE5DC] rounded-xl bg-[#FAF8F4] font-semibold text-[#1E2522]"
+                >
+                  <option value={5}>5 Stars - Premium Quality</option>
+                  <option value={4}>4 Stars - Standard High Grade</option>
+                  <option value={3}>3 Stars - Average Grade</option>
+                  <option value={2}>2 Stars - Economy</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label className="font-semibold text-neutral-700 block mb-1">Notes / Terms (Optional)</label>
+              <input
+                type="text"
+                placeholder="e.g., Includes unloading at site, 15 days credit"
+                value={newQuoteNotes}
+                onChange={e => setNewQuoteNotes(e.target.value)}
+                className="w-full px-3 py-2 border border-[#EAE5DC] rounded-xl bg-white focus:outline-none focus:ring-1 focus:ring-[#143D2B] font-medium"
+              />
+            </div>
+          </form>
+        </AdaptiveModalShell>
+      )}
+
+      {/* Popup Modal: Edit Material */}
+      {editingMaterial && (
+        <AdaptiveModalShell
+          isOpen={!!editingMaterial}
+          onClose={() => setEditingMaterial(null)}
+          title="Edit Material Specification"
+          subtitle="Update required quantity, budget unit rate, or category"
+          icon={<Pencil className="w-5 h-5 text-emerald-800" />}
+          defaultMode="popup"
+          popupWidth="max-w-2xl"
+          footer={
+            <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3 w-full">
+              <button
+                type="button"
+                onClick={() => setEditingMaterial(null)}
+                className="px-4 py-2.5 rounded-full font-bold text-xs text-[#5C6661] hover:text-[#1E2522] bg-[#FAF8F4] hover:bg-[#F7F3EC] border border-[#EAE5DC] transition-all text-center cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                form="edit-material-form"
+                className="px-6 py-2.5 rounded-full font-bold text-xs text-white bg-black hover:bg-[#1E1E1E] transition-all shadow-sm text-center cursor-pointer"
+              >
+                Save Material Changes
+              </button>
+            </div>
+          }
+        >
+          <form id="edit-material-form" onSubmit={handleSaveEditMaterial} className="space-y-4 text-xs">
+            <div>
+              <label className="font-semibold text-neutral-700 block mb-1">Material Name & Specification</label>
+              <input
+                type="text"
+                required
+                value={editMatName}
+                onChange={e => setEditMatName(e.target.value)}
+                className="w-full px-3 py-2 border border-[#EAE5DC] rounded-xl bg-white focus:outline-none focus:ring-1 focus:ring-[#143D2B] font-medium"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="font-semibold text-neutral-700 block mb-1">Category</label>
+                <select
+                  value={editMatCategory}
+                  onChange={e => setEditMatCategory(e.target.value as MaterialComparison['category'])}
+                  className="w-full px-3 py-2 border border-[#EAE5DC] rounded-xl bg-[#FAF8F4] font-semibold text-[#1E2522]"
+                >
+                  <option value="Plants & Trees">Plants & Trees</option>
+                  <option value="Turf & Grass">Turf & Grass</option>
+                  <option value="Soil & Manure">Soil & Manure</option>
+                  <option value="Hardscape & Stone">Hardscape & Stone</option>
+                  <option value="Pipes & Irrigation">Pipes & Irrigation</option>
+                  <option value="Pots & Planters">Pots & Planters</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="font-semibold text-neutral-700 block mb-1">Unit of Measure</label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g., Sri Lakshmi Nursery & Farms"
-                  value={newVendorName}
-                  onChange={e => setNewVendorName(e.target.value)}
-                  className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-700 font-medium"
+                  value={editMatUnit}
+                  onChange={e => setEditMatUnit(e.target.value)}
+                  className="w-full px-3 py-2 border border-[#EAE5DC] rounded-xl bg-white focus:outline-none focus:ring-1 focus:ring-[#143D2B] font-medium"
                 />
               </div>
+            </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="font-semibold text-neutral-700 block mb-1">Contact Person</label>
-                  <input
-                    type="text"
-                    placeholder="e.g., Rajesh Sharma"
-                    value={newContactPerson}
-                    onChange={e => setNewContactPerson(e.target.value)}
-                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-700 font-medium"
-                  />
-                </div>
-                <div>
-                  <label className="font-semibold text-neutral-700 block mb-1">Phone Number</label>
-                  <input
-                    type="text"
-                    placeholder="e.g., +91 98450 12345"
-                    value={newVendorPhone}
-                    onChange={e => setNewVendorPhone(e.target.value)}
-                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-700 font-medium"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="font-semibold text-neutral-700 block mb-1">Quoted Unit Price ({currency})</label>
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.1"
-                    required
-                    value={newUnitPrice}
-                    onChange={e => setNewUnitPrice(Number(e.target.value))}
-                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-700 font-medium"
-                  />
-                </div>
-                <div>
-                  <label className="font-semibold text-neutral-700 block mb-1">Delivery / Freight ({currency})</label>
-                  <input
-                    type="number"
-                    min="0"
-                    value={newFreight}
-                    onChange={e => setNewFreight(Number(e.target.value))}
-                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-700 font-medium"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="font-semibold text-neutral-700 block mb-1">Delivery Lead Time (Days)</label>
-                  <input
-                    type="number"
-                    min="1"
-                    value={newLeadTime}
-                    onChange={e => setNewLeadTime(Number(e.target.value))}
-                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-700 font-medium"
-                  />
-                </div>
-                <div>
-                  <label className="font-semibold text-neutral-700 block mb-1">Quality Grade (1-5 Stars)</label>
-                  <select
-                    value={newQualityRating}
-                    onChange={e => setNewQualityRating(Number(e.target.value))}
-                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg bg-white focus:outline-none focus:ring-1 focus:ring-emerald-700 font-medium"
-                  >
-                    <option value={5}>5 Stars - Premium Quality</option>
-                    <option value={4}>4 Stars - Standard High Grade</option>
-                    <option value={3}>3 Stars - Average Grade</option>
-                    <option value={2}>2 Stars - Economy</option>
-                  </select>
-                </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="font-semibold text-neutral-700 block mb-1">Required Quantity</label>
+                <input
+                  type="number"
+                  min="1"
+                  required
+                  value={editMatQty}
+                  onChange={e => setEditMatQty(Number(e.target.value))}
+                  className="w-full px-3 py-2 border border-[#EAE5DC] rounded-xl bg-white focus:outline-none focus:ring-1 focus:ring-[#143D2B] font-medium"
+                />
               </div>
 
               <div>
-                <label className="font-semibold text-neutral-700 block mb-1">Notes / Terms (Optional)</label>
+                <label className="font-semibold text-neutral-700 block mb-1">Budget Unit Price ({currency})</label>
                 <input
-                  type="text"
-                  placeholder="e.g., Includes unloading at site, 15 days credit"
-                  value={newQuoteNotes}
-                  onChange={e => setNewQuoteNotes(e.target.value)}
-                  className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-700 font-medium"
+                  type="number"
+                  min="0"
+                  required
+                  value={editMatBudget}
+                  onChange={e => setEditMatBudget(Number(e.target.value))}
+                  className="w-full px-3 py-2 border border-[#EAE5DC] rounded-xl bg-white focus:outline-none focus:ring-1 focus:ring-[#143D2B] font-medium"
                 />
               </div>
+            </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-neutral-100">
-                <button
-                  type="button"
-                  onClick={() => setShowAddQuoteModalFor(null)}
-                  className="px-3 py-1.5 font-semibold text-neutral-600 bg-white border border-neutral-200 rounded-lg"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-1.5 font-semibold text-white bg-emerald-800 hover:bg-emerald-900 rounded-lg"
-                >
-                  Save Quote
-                </button>
+            <div>
+              <label className="font-semibold text-neutral-700 block mb-1">Notes / Specs (Optional)</label>
+              <input
+                type="text"
+                value={editMatNotes}
+                onChange={e => setEditMatNotes(e.target.value)}
+                className="w-full px-3 py-2 border border-[#EAE5DC] rounded-xl bg-white focus:outline-none focus:ring-1 focus:ring-[#143D2B] font-medium"
+              />
+            </div>
+          </form>
+        </AdaptiveModalShell>
+      )}
+
+      {/* Popup Modal: Edit Vendor Quote */}
+      {editingQuoteTarget && (
+        <AdaptiveModalShell
+          isOpen={!!editingQuoteTarget}
+          onClose={() => setEditingQuoteTarget(null)}
+          title="Edit Supplier Quote"
+          subtitle={comparisons.find(m => m.id === editingQuoteTarget.materialId)?.materialName}
+          icon={<Pencil className="w-5 h-5 text-[#184B8C]" />}
+          defaultMode="popup"
+          popupWidth="max-w-2xl"
+          footer={
+            <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3 w-full">
+              <button
+                type="button"
+                onClick={() => setEditingQuoteTarget(null)}
+                className="px-4 py-2.5 rounded-full font-bold text-xs text-[#5C6661] hover:text-[#1E2522] bg-[#FAF8F4] hover:bg-[#F7F3EC] border border-[#EAE5DC] transition-all text-center cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                form="edit-quote-form"
+                className="px-6 py-2.5 rounded-full font-bold text-xs text-white bg-black hover:bg-[#1E1E1E] transition-all shadow-sm text-center cursor-pointer"
+              >
+                Save Quote Changes
+              </button>
+            </div>
+          }
+        >
+          <form id="edit-quote-form" onSubmit={handleSaveEditQuote} className="space-y-4 text-xs">
+            <div>
+              <label className="font-semibold text-neutral-700 block mb-1">Vendor / Nursery Name</label>
+              <input
+                type="text"
+                required
+                value={editVendorName}
+                onChange={e => setEditVendorName(e.target.value)}
+                className="w-full px-3 py-2 border border-[#EAE5DC] rounded-xl bg-white focus:outline-none focus:ring-1 focus:ring-[#143D2B] font-medium"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="font-semibold text-neutral-700 block mb-1">Contact Person</label>
+                <input
+                  type="text"
+                  value={editContactPerson}
+                  onChange={e => setEditContactPerson(e.target.value)}
+                  className="w-full px-3 py-2 border border-[#EAE5DC] rounded-xl bg-white focus:outline-none focus:ring-1 focus:ring-[#143D2B] font-medium"
+                />
               </div>
-            </form>
+              <div>
+                <label className="font-semibold text-neutral-700 block mb-1">Phone Number</label>
+                <input
+                  type="text"
+                  value={editVendorPhone}
+                  onChange={e => setEditVendorPhone(e.target.value)}
+                  className="w-full px-3 py-2 border border-[#EAE5DC] rounded-xl bg-white focus:outline-none focus:ring-1 focus:ring-[#143D2B] font-medium"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="font-semibold text-neutral-700 block mb-1">Quoted Unit Price ({currency})</label>
+                <input
+                  type="number"
+                  min="0"
+                  step="0.1"
+                  required
+                  value={editUnitPrice}
+                  onChange={e => setEditUnitPrice(Number(e.target.value))}
+                  className="w-full px-3 py-2 border border-[#EAE5DC] rounded-xl bg-white focus:outline-none focus:ring-1 focus:ring-[#143D2B] font-medium"
+                />
+              </div>
+              <div>
+                <label className="font-semibold text-neutral-700 block mb-1">Delivery / Freight ({currency})</label>
+                <input
+                  type="number"
+                  min="0"
+                  value={editFreight}
+                  onChange={e => setEditFreight(Number(e.target.value))}
+                  className="w-full px-3 py-2 border border-[#EAE5DC] rounded-xl bg-white focus:outline-none focus:ring-1 focus:ring-[#143D2B] font-medium"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="font-semibold text-neutral-700 block mb-1">Delivery Lead Time (Days)</label>
+                <input
+                  type="number"
+                  min="1"
+                  value={editLeadTime}
+                  onChange={e => setEditLeadTime(Number(e.target.value))}
+                  className="w-full px-3 py-2 border border-[#EAE5DC] rounded-xl bg-white focus:outline-none focus:ring-1 focus:ring-[#143D2B] font-medium"
+                />
+              </div>
+              <div>
+                <label className="font-semibold text-neutral-700 block mb-1">Quality Grade (1-5 Stars)</label>
+                <select
+                  value={editQualityRating}
+                  onChange={e => setEditQualityRating(Number(e.target.value))}
+                  className="w-full px-3 py-2 border border-[#EAE5DC] rounded-xl bg-[#FAF8F4] font-semibold text-[#1E2522]"
+                >
+                  <option value={5}>5 Stars - Premium Quality</option>
+                  <option value={4}>4 Stars - Standard High Grade</option>
+                  <option value={3}>3 Stars - Average Grade</option>
+                  <option value={2}>2 Stars - Economy</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label className="font-semibold text-neutral-700 block mb-1">Notes / Terms (Optional)</label>
+              <input
+                type="text"
+                value={editQuoteNotes}
+                onChange={e => setEditQuoteNotes(e.target.value)}
+                className="w-full px-3 py-2 border border-[#EAE5DC] rounded-xl bg-white focus:outline-none focus:ring-1 focus:ring-[#143D2B] font-medium"
+              />
+            </div>
+          </form>
+        </AdaptiveModalShell>
+      )}
+
+      {/* Confirm Delete Material */}
+      {deleteConfirmMaterial && (
+        <AdaptiveModalShell
+          isOpen={!!deleteConfirmMaterial}
+          onClose={() => setDeleteConfirmMaterial(null)}
+          title="Delete Material Comparison"
+          subtitle="Are you sure you want to remove this material and all its vendor quotes?"
+          icon={<Trash2 className="w-5 h-5 text-rose-700" />}
+          defaultMode="popup"
+          popupWidth="max-w-md"
+        >
+          <div className="space-y-4 text-xs text-neutral-600">
+            <p>
+              This will remove <strong>{deleteConfirmMaterial.materialName}</strong> and{' '}
+              {deleteConfirmMaterial.quotes.length} supplier quote(s).
+            </p>
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-neutral-100">
+              <button
+                type="button"
+                onClick={() => setDeleteConfirmMaterial(null)}
+                className="px-4 py-2 rounded-full font-bold text-neutral-600 hover:bg-neutral-100 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  deleteMaterialComparison(project.id, deleteConfirmMaterial.id);
+                  setDeleteConfirmMaterial(null);
+                }}
+                className="px-5 py-2 rounded-full font-bold bg-rose-600 hover:bg-rose-700 text-white cursor-pointer"
+              >
+                Confirm Delete
+              </button>
+            </div>
           </div>
-        </div>
+        </AdaptiveModalShell>
+      )}
+
+      {/* Confirm Delete Vendor Quote */}
+      {deleteConfirmQuote && (
+        <AdaptiveModalShell
+          isOpen={!!deleteConfirmQuote}
+          onClose={() => setDeleteConfirmQuote(null)}
+          title="Delete Vendor Quote"
+          subtitle="Remove this supplier's bid from comparison?"
+          icon={<Trash2 className="w-5 h-5 text-rose-700" />}
+          defaultMode="popup"
+          popupWidth="max-w-md"
+        >
+          <div className="space-y-4 text-xs text-neutral-600">
+            <p>
+              Remove quote from <strong>{deleteConfirmQuote.quote.vendorName}</strong>?
+            </p>
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-neutral-100">
+              <button
+                type="button"
+                onClick={() => setDeleteConfirmQuote(null)}
+                className="px-4 py-2 rounded-full font-bold text-neutral-600 hover:bg-neutral-100 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  deleteVendorQuote(
+                    project.id,
+                    deleteConfirmQuote.materialId,
+                    deleteConfirmQuote.quote.id
+                  );
+                  setDeleteConfirmQuote(null);
+                }}
+                className="px-5 py-2 rounded-full font-bold bg-rose-600 hover:bg-rose-700 text-white cursor-pointer"
+              >
+                Confirm Delete
+              </button>
+            </div>
+          </div>
+        </AdaptiveModalShell>
       )}
     </div>
   );

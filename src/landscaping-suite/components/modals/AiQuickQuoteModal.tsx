@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { LandscapingProject, AiQuickQuoteInput, AiQuickQuoteResult } from '../../types/landscaping';
 import { useProjects } from '../../context/ProjectContext';
 import { formatCurrency } from '../../utils/calculations';
+import { AdaptiveModalShell } from '../common/AdaptiveModalShell';
+import { HeaderStyleDropdown } from '../common/HeaderStyleDropdown';
 import {
   Sparkles,
   X,
@@ -71,16 +73,17 @@ export const AiQuickQuoteModal: React.FC<AiQuickQuoteModalProps> = ({
   });
 
   const [isLoading, setIsLoading] = useState(false);
-  const [result, setResult] = useState<AiQuickQuoteResult | null>(null);
+  const [result, setResult] = useState<(AiQuickQuoteResult & { estimationSource?: 'gemini' | 'formula' }) | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [canUseFormula, setCanUseFormula] = useState(false);
   const [isApplied, setIsApplied] = useState(false);
 
   if (!isOpen) return null;
 
-  const handleGenerateQuote = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const runEstimation = async (useOfflineEstimator = false) => {
     setIsLoading(true);
     setError(null);
+    setCanUseFormula(false);
     setIsApplied(false);
 
     try {
@@ -90,21 +93,28 @@ export const AiQuickQuoteModal: React.FC<AiQuickQuoteModalProps> = ({
         body: JSON.stringify({
           ...input,
           currency,
+          useOfflineEstimator,
         }),
       });
 
+      const data = await response.json().catch(() => ({}));
       if (!response.ok) {
-        throw new Error(`Server returned ${response.status}`);
+        setCanUseFormula(Boolean(data?.canUseOfflineEstimator) || response.status >= 500);
+        throw new Error(data?.error || `Estimation failed (HTTP ${response.status})`);
       }
 
-      const data = await response.json();
       setResult(data);
     } catch (err: any) {
       console.error('Error generating quick quote:', err);
-      setError('Could not connect to AI estimation service. Please try again.');
+      setError(err?.message || 'Could not connect to AI estimation service. Please try again.');
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleGenerateQuote = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await runEstimation(false);
   };
 
   const handleApplyToProject = () => {
@@ -118,37 +128,23 @@ export const AiQuickQuoteModal: React.FC<AiQuickQuoteModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-neutral-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-      <div className="bg-white rounded-3xl max-w-4xl w-full border border-neutral-200 shadow-2xl overflow-hidden my-6 animate-scale-in">
-        {/* Header */}
-        <div className="bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-900 text-white p-5 sm:px-7 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-white/10 backdrop-blur-xs flex items-center justify-center text-emerald-200 border border-white/10">
-              <Sparkles className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-lg font-extrabold tracking-tight">AI Quick Quote Estimator</h3>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
-                  Powered by Gemini 3.8 Flash
-                </span>
-              </div>
-              <p className="text-xs text-emerald-100/80 mt-0.5">
-                Instant material quantities, nursery rates, and labor forecasts tailored to {project.title}.
-              </p>
-            </div>
-          </div>
-
-          <button
-            onClick={onClose}
-            className="p-1.5 text-white/70 hover:text-white rounded-xl hover:bg-white/10 transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        <div className="p-5 sm:p-7 max-h-[80vh] overflow-y-auto space-y-6">
-          {/* Form Inputs */}
+    <AdaptiveModalShell
+      isOpen={isOpen}
+      onClose={onClose}
+      title="AI Quick Quote"
+      subtitle={`Instant material quantities and labor forecasts for ${project.title}`}
+      badge={
+        <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#E2F2E8] border border-[#CBE4D4] text-[#185437]">
+          Smart Estimator
+        </span>
+      }
+      icon={<Sparkles className="w-5 h-5 text-[#143D2B]" />}
+      defaultMode="popup"
+      extendPopupWidth="max-w-5xl lg:max-w-6xl xl:max-w-7xl"
+      extendSidebarWidth="w-full sm:w-[840px] lg:w-[980px] max-w-[96vw]"
+      bodyClassName="p-5 sm:p-6 space-y-6"
+    >
+      {/* Form Inputs */}
           <form onSubmit={handleGenerateQuote} className="space-y-5">
             <div className="bg-neutral-50/80 border border-neutral-200/90 rounded-2xl p-4 sm:p-5 space-y-4">
               <div className="flex items-center justify-between">
@@ -223,15 +219,16 @@ export const AiQuickQuoteModal: React.FC<AiQuickQuoteModalProps> = ({
                 <label className="block text-xs font-bold text-neutral-800 mb-1.5">
                   2. Architectural Landscaping Style
                 </label>
-                <select
+                <HeaderStyleDropdown
+                  label="Style"
+                  icon={<Leaf className="w-3.5 h-3.5" />}
+                  title="Architectural Style"
                   value={input.landscapingStyle}
-                  onChange={e => setInput({ ...input, landscapingStyle: e.target.value })}
-                  className="w-full text-xs border border-neutral-300 rounded-xl px-3 py-2.5 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700 font-medium"
-                >
-                  {LANDSCAPING_STYLES.map(s => (
-                    <option key={s} value={s}>{s}</option>
-                  ))}
-                </select>
+                  onChange={val => setInput({ ...input, landscapingStyle: val })}
+                  options={LANDSCAPING_STYLES.map(s => ({ value: s, label: s }))}
+                  className="w-full"
+                  buttonClassName="w-full justify-between"
+                />
               </div>
 
               <div>
@@ -314,20 +311,20 @@ export const AiQuickQuoteModal: React.FC<AiQuickQuoteModalProps> = ({
             </div>
 
             {/* Submit Button */}
-            <div className="flex items-center justify-end gap-3 pt-2">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3 pt-2">
               <button
                 type="submit"
                 disabled={isLoading}
-                className="px-6 py-2.5 text-xs font-bold text-white bg-emerald-800 hover:bg-emerald-900 active:scale-[0.98] rounded-xl transition-all shadow-md flex items-center gap-2 disabled:opacity-50"
+                className="w-full sm:w-auto px-6 py-2.5 text-xs font-bold text-white bg-black hover:bg-[#1E1E1E] active:scale-[0.98] rounded-full transition-all shadow-xs flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
               >
                 {isLoading ? (
                   <>
-                    <RefreshCw className="w-4 h-4 animate-spin" />
+                    <RefreshCw className="w-4 h-4 animate-spin text-[#A7E3BF]" />
                     <span>Analyzing with Gemini AI...</span>
                   </>
                 ) : (
                   <>
-                    <Sparkles className="w-4 h-4 text-emerald-200" />
+                    <Sparkles className="w-4 h-4 text-[#A7E3BF]" />
                     <span>Generate AI Quick Quote</span>
                   </>
                 )}
@@ -337,15 +334,32 @@ export const AiQuickQuoteModal: React.FC<AiQuickQuoteModalProps> = ({
 
           {/* Error notice */}
           {error && (
-            <div className="bg-rose-50 border border-rose-200 rounded-xl p-3 text-xs text-rose-800 flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-              <span>{error}</span>
+            <div className="bg-rose-50 border border-rose-200 rounded-xl p-3 text-xs text-rose-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div className="flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                <span>{error}</span>
+              </div>
+              {canUseFormula && (
+                <button
+                  type="button"
+                  disabled={isLoading}
+                  onClick={() => runEstimation(true)}
+                  className="px-3 py-1.5 rounded-full bg-white hover:bg-rose-100 text-rose-900 border border-rose-300 font-bold text-[11px] whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  Use Offline Formula Estimator
+                </button>
+              )}
             </div>
           )}
 
           {/* Results Display */}
           {result && (
             <div className="space-y-5 pt-4 border-t border-neutral-200 animate-fade-in">
+              <div className="flex items-center justify-between flex-wrap gap-2">
+                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white border border-[#EAE5DC] text-[#4B524E]">
+                  Source: {result.estimationSource === 'formula' ? 'Offline Formula Estimator' : 'Gemini AI Estimator'}
+                </span>
+              </div>
               {/* Summary Card */}
               <div className="bg-emerald-50/60 border border-emerald-200/90 rounded-2xl p-4 sm:p-5 space-y-3">
                 <div className="flex items-center justify-between flex-wrap gap-2">
@@ -419,15 +433,15 @@ export const AiQuickQuoteModal: React.FC<AiQuickQuoteModalProps> = ({
                   </span>
                 </div>
 
-                <div className="border border-neutral-200 rounded-2xl overflow-hidden shadow-2xs">
-                  <table className="w-full text-left text-xs border-collapse">
+                <div className="border border-neutral-200 rounded-2xl overflow-x-auto no-scrollbar shadow-2xs">
+                  <table className="w-full min-w-[580px] text-left text-xs border-collapse">
                     <thead className="bg-neutral-100/80 text-neutral-600 font-semibold text-[11px] border-b border-neutral-200">
                       <tr>
                         <th className="py-2.5 px-3">Item Name & Spec</th>
-                        <th className="py-2.5 px-3">Category</th>
-                        <th className="py-2.5 px-3 text-right">Quantity</th>
-                        <th className="py-2.5 px-3 text-right">Unit Price</th>
-                        <th className="py-2.5 px-3 text-right">Total</th>
+                        <th className="py-2.5 px-3 whitespace-nowrap">Category</th>
+                        <th className="py-2.5 px-3 text-right whitespace-nowrap">Quantity</th>
+                        <th className="py-2.5 px-3 text-right whitespace-nowrap">Unit Price</th>
+                        <th className="py-2.5 px-3 text-right whitespace-nowrap">Total</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-neutral-100">
@@ -462,11 +476,11 @@ export const AiQuickQuoteModal: React.FC<AiQuickQuoteModalProps> = ({
               </div>
 
               {/* Action Buttons */}
-              <div className="flex items-center justify-between pt-2">
+              <div className="flex items-center justify-between flex-wrap gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setResult(null)}
-                  className="px-4 py-2 text-xs font-semibold text-neutral-600 hover:bg-neutral-100 rounded-xl"
+                  className="px-4 py-2 text-xs font-semibold text-[#5C6661] hover:text-[#1E2522] bg-[#FAF8F4] hover:bg-[#F7F3EC] border border-[#EAE5DC] rounded-full transition-colors cursor-pointer"
                 >
                   ← Adjust Dimensions
                 </button>
@@ -475,29 +489,27 @@ export const AiQuickQuoteModal: React.FC<AiQuickQuoteModalProps> = ({
                   type="button"
                   onClick={handleApplyToProject}
                   disabled={isApplied}
-                  className={`px-6 py-2.5 text-xs font-bold rounded-xl transition-all shadow-md flex items-center gap-2 ${
+                  className={`px-6 py-2.5 text-xs font-bold rounded-full transition-all shadow-xs flex items-center gap-2 cursor-pointer ${
                     isApplied
-                      ? 'bg-emerald-600 text-white'
-                      : 'bg-emerald-800 hover:bg-emerald-900 text-white active:scale-[0.98]'
+                      ? 'bg-[#185437] text-white'
+                      : 'bg-black hover:bg-[#1E1E1E] text-white active:scale-[0.98]'
                   }`}
                 >
                   {isApplied ? (
                     <>
-                      <Check className="w-4 h-4 stroke-[3]" />
+                      <Check className="w-4 h-4 stroke-[3] text-[#A7E3BF]" />
                       <span>Applied to Project Quotation!</span>
                     </>
                   ) : (
                     <>
                       <span>Apply AI Suggestions to Quotation</span>
-                      <ArrowRight className="w-4 h-4" />
+                      <ArrowRight className="w-4 h-4 text-[#A7E3BF]" />
                     </>
                   )}
                 </button>
               </div>
             </div>
           )}
-        </div>
-      </div>
-    </div>
+    </AdaptiveModalShell>
   );
 };

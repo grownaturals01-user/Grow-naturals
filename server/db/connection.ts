@@ -396,7 +396,48 @@ export async function initDb(): Promise<void> {
     `ALTER TABLE variant_attributes ADD COLUMN IF NOT EXISTS sizes TEXT DEFAULT '';`,
     `ALTER TABLE variant_attributes ADD COLUMN IF NOT EXISTS varieties TEXT DEFAULT '';`,
     `ALTER TABLE variant_attributes ADD COLUMN IF NOT EXISTS variety_images TEXT DEFAULT '{}';`,
-    `ALTER TABLE variant_attributes ADD COLUMN IF NOT EXISTS category VARCHAR(128) DEFAULT '';`
+    `ALTER TABLE variant_attributes ADD COLUMN IF NOT EXISTS category VARCHAR(128) DEFAULT '';`,
+    `ALTER TABLE projects ADD COLUMN IF NOT EXISTS data JSONB DEFAULT '{}'::jsonb;`,
+    `CREATE TABLE IF NOT EXISTS landscaping_resources (
+      id VARCHAR(64) PRIMARY KEY,
+      business_id VARCHAR(64) NOT NULL REFERENCES businesses(id),
+      data JSONB NOT NULL DEFAULT '{}'::jsonb,
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );`,
+    `CREATE TABLE IF NOT EXISTS landscaping_resource_assignments (
+      id VARCHAR(64) PRIMARY KEY,
+      business_id VARCHAR(64) NOT NULL REFERENCES businesses(id),
+      data JSONB NOT NULL DEFAULT '{}'::jsonb,
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );`,
+    `CREATE TABLE IF NOT EXISTS landscaping_expenses (
+      id VARCHAR(64) PRIMARY KEY,
+      business_id VARCHAR(64) NOT NULL REFERENCES businesses(id),
+      data JSONB NOT NULL DEFAULT '{}'::jsonb,
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );`,
+    `CREATE TABLE IF NOT EXISTS call_logs (
+      id VARCHAR(64) PRIMARY KEY,
+      business_id VARCHAR(64) DEFAULT 'grow-naturals' REFERENCES businesses(id),
+      contact_name VARCHAR(255) NOT NULL,
+      phone VARCHAR(32) NOT NULL,
+      call_type VARCHAR(32) DEFAULT 'incoming',
+      duration_seconds INTEGER DEFAULT 0,
+      outcome VARCHAR(64) DEFAULT '',
+      notes TEXT DEFAULT '',
+      project_id VARCHAR(64) DEFAULT '',
+      timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      data JSONB DEFAULT '{}'::jsonb,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );`,
+    `CREATE TABLE IF NOT EXISTS workspace_states (
+      id VARCHAR(64) PRIMARY KEY,
+      business_id VARCHAR(64) DEFAULT 'grow-naturals' REFERENCES businesses(id),
+      state JSONB NOT NULL DEFAULT '{}'::jsonb,
+      saved_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );`
   ];
 
   for (const m of migrations) {

@@ -1,4 +1,4 @@
-import { LandscapingProject, QuotationLineItem, DailyOperationLog, DailyExpenseItem } from '../types/landscaping';
+import { LandscapingProject, QuotationLineItem, DailyOperationLog, DailyExpenseItem, ExtraProductBillingItem } from '../types/landscaping';
 
 export interface QuotationSummary {
   materialsTotal: number;
@@ -27,6 +27,7 @@ export interface ExpenseBreakdown {
   materialsUsedTotal: number;
   distanceExpenses: number;
   extraWorkCost: number;
+  companyExpensesTotal: number;
   grandTotalExpenses: number;
 }
 
@@ -110,7 +111,11 @@ export function calculateDailyLogTotal(log: DailyOperationLog): {
   const skilledCost = (log.workers.skilledWorkersCount || 0) * (log.workers.skilledDailyWageRate || 0);
   const unskilledCost = (log.workers.unskilledWorkersCount || 0) * (log.workers.unskilledDailyWageRate || 0);
   const contractCost = log.workers.contractLabourAmount || 0;
-  const labourCost = skilledCost + unskilledCost + contractCost;
+  const customRolesCost = (log.workers.customRoles || []).reduce(
+    (sum, r) => sum + (Number(r.count) || 0) * (Number(r.dailyRate) || 0),
+    0
+  );
+  const labourCost = skilledCost + unskilledCost + contractCost + customRolesCost;
 
   const supervisorCost = log.supervisorSalaryAllocation || 0;
 
@@ -141,7 +146,11 @@ export function calculateExpenseBreakdown(project: LandscapingProject): ExpenseB
   (project.step5DailyOperations || []).forEach(log => {
     const skilled = (log.workers.skilledWorkersCount || 0) * (log.workers.skilledDailyWageRate || 0);
     const unskilled = (log.workers.unskilledWorkersCount || 0) * (log.workers.unskilledDailyWageRate || 0);
-    dailyWagesTotal += skilled + unskilled;
+    const customRoles = (log.workers.customRoles || []).reduce(
+      (sum, r) => sum + (Number(r.count) || 0) * (Number(r.dailyRate) || 0),
+      0
+    );
+    dailyWagesTotal += skilled + unskilled + customRoles;
     contractLabourTotal += (log.workers.contractLabourAmount || 0);
     supervisorSalaryTotal += (log.supervisorSalaryAllocation || 0);
 
@@ -185,7 +194,18 @@ export function calculateExpenseBreakdown(project: LandscapingProject): ExpenseB
     .filter(ew => ew.status === 'Client Approved' || ew.status === 'In Progress' || ew.status === 'Completed')
     .reduce((sum, ew) => sum + (Number(ew.estimatedInternalCost) || 0), 0);
 
-  const grandTotalExpenses = totalLabourCost + supervisorSalaryTotal + totalDailySiteExpenses + materialsUsedTotal + distanceExpenses + extraWorkCost;
+  // Project-linked company expenses synced from Expenses Flow
+  const companyExpensesTotal = (project.linkedCompanyExpenses || [])
+    .reduce((sum, exp) => sum + (Number(exp.amount) || 0), 0);
+
+  const grandTotalExpenses =
+    totalLabourCost +
+    supervisorSalaryTotal +
+    totalDailySiteExpenses +
+    materialsUsedTotal +
+    distanceExpenses +
+    extraWorkCost +
+    companyExpensesTotal;
 
   return {
     dailyWagesTotal,
@@ -202,6 +222,7 @@ export function calculateExpenseBreakdown(project: LandscapingProject): ExpenseB
     materialsUsedTotal,
     distanceExpenses,
     extraWorkCost,
+    companyExpensesTotal,
     grandTotalExpenses,
   };
 }
@@ -213,7 +234,7 @@ export function calculateProjectFinancials(project: LandscapingProject): Financi
     project.step3Quotation?.discountAmount || 0
   );
 
-  const baseQuotationTotal = quoteSummary.totalQuotation;
+  const baseQuotationTotal = project.originalContractValue !== undefined ? project.originalContractValue : quoteSummary.totalQuotation;
 
   // Distance charge from site assessment (if not free visit)
   const distanceChargeTotal = project.step2SiteVisit?.isFreeVisit ? 0 : (project.step2SiteVisit?.distanceChargeTotal || 0);
@@ -265,6 +286,63 @@ export function calculateProjectFinancials(project: LandscapingProject): Financi
     projectedMarginPercent: Math.round(projectedMarginPercent * 10) / 10,
     realizedMarginPercent: Math.round(realizedMarginPercent * 10) / 10,
     isProfitable: projectedProfit >= 0,
+  };
+}
+
+export interface ExtraProductsBillingSummary {
+  itemCount: number;
+  totalQuantity: number;
+  subtotal: number;
+  taxTotal: number;
+  discountTotal: number;
+  grandTotal: number;
+  paidTotal: number;
+  balanceDue: number;
+}
+
+export function calculateExtraProductsBillingSummary(
+  items: ExtraProductBillingItem[] = []
+): ExtraProductsBillingSummary {
+  let totalQuantity = 0;
+  let subtotal = 0;
+  let taxTotal = 0;
+  let discountTotal = 0;
+  let grandTotal = 0;
+  let paidTotal = 0;
+
+  items.forEach((item) => {
+    const qty = Math.max(0, Number(item.quantity) || 0);
+    const rate = Math.max(0, Number(item.unitPrice) || 0);
+    const discount = Math.max(0, Number(item.discountAmount) || 0);
+    const taxPct = Math.max(0, Number(item.taxPercent) || 0);
+
+    const rawSub = qty * rate;
+    const taxableBase = Math.max(0, rawSub - discount);
+    const taxAmt = (taxableBase * taxPct) / 100;
+    const lineTotal = taxableBase + taxAmt;
+
+    const paid =
+      item.billingStatus === 'Paid'
+        ? lineTotal
+        : Math.min(lineTotal, Math.max(0, Number(item.paidAmount) || 0));
+
+    totalQuantity += qty;
+    subtotal += rawSub;
+    discountTotal += discount;
+    taxTotal += taxAmt;
+    grandTotal += lineTotal;
+    paidTotal += paid;
+  });
+
+  return {
+    itemCount: items.length,
+    totalQuantity,
+    subtotal,
+    taxTotal,
+    discountTotal,
+    grandTotal,
+    paidTotal,
+    balanceDue: Math.max(0, grandTotal - paidTotal),
   };
 }
 

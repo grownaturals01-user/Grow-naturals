@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { LandscapingProject } from '../../types/landscaping';
 import { PnlExportService } from '../../utils/pnlExportService';
 import { calculateProjectFinancials, formatCurrency } from '../../utils/calculations';
+import { AdaptiveModalShell } from '../common/AdaptiveModalShell';
+import { HeaderStyleDropdown } from '../common/HeaderStyleDropdown';
 import {
   X,
   Download,
@@ -52,69 +54,65 @@ export const PnLExportModal: React.FC<PnLExportModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl max-w-xl w-full shadow-2xl my-8 border border-neutral-200 overflow-hidden text-neutral-900 animate-in fade-in zoom-in-95 duration-150">
-        {/* Modal Header */}
-        <div className="bg-emerald-900 text-white px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <span className="p-1.5 rounded-lg bg-emerald-800 text-emerald-200">
-              <FileSpreadsheet className="w-5 h-5" />
-            </span>
-            <div>
-              <h2 className="text-base font-bold tracking-tight">Export P&L & Expenses Report</h2>
-              <p className="text-xs text-emerald-200">
-                Formatted CSV / Excel export for accounting, external auditing, and management reporting
-              </p>
-            </div>
-          </div>
+    <AdaptiveModalShell
+      isOpen={true}
+      onClose={onClose}
+      title="Export P&L Report"
+      subtitle="CSV spreadsheet for accounting and project auditing"
+      icon={<FileSpreadsheet className="w-5 h-5 text-[#143D2B]" />}
+      defaultMode="popup"
+      popupWidth="max-w-3xl"
+      sidebarWidth="w-full sm:w-[680px] max-w-[95vw]"
+      bodyClassName="p-6 space-y-5"
+      footer={
+        <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 w-full">
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-emerald-300 hover:text-white hover:bg-emerald-800 transition-colors"
+            className="py-2.5 px-5 rounded-full font-semibold text-xs text-[#5C6661] hover:text-[#1E2522] bg-[#FAF8F4] hover:bg-[#F7F3EC] border border-[#EAE5DC] transition-all text-center cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            Cancel
+          </button>
+          <button
+            type="button"
+            disabled={projects.length === 0}
+            onClick={handleExport}
+            className="py-2.5 px-6 rounded-full font-bold text-xs sm:text-sm bg-black text-white hover:bg-[#1E1E1E] transition-all shadow-xs flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer active:scale-95"
+          >
+            <Download className="w-4 h-4 text-[#A7E3BF]" />
+            <span>Download CSV</span>
           </button>
         </div>
-
-        {/* Modal Body */}
-        <div className="p-6 space-y-5">
+      }
+    >
           {/* Export Scope Selector */}
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <label className="text-xs font-bold text-neutral-700">Choose Report Scope</label>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-2 bg-[#F7F3EC] border border-[#EFE9DF] p-1 rounded-full">
               <button
                 type="button"
                 onClick={() => setExportMode('single')}
-                className={`p-3 rounded-xl border text-left transition-all ${
+                className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                   exportMode === 'single'
-                    ? 'border-emerald-700 bg-emerald-50/60 ring-1 ring-emerald-700'
-                    : 'border-neutral-200 hover:bg-neutral-50 text-neutral-600'
+                    ? 'bg-black text-white shadow-xs'
+                    : 'text-[#5C6661] hover:text-[#1E2522]'
                 }`}
               >
-                <div className="font-bold text-xs text-neutral-900 flex items-center gap-1.5">
-                  <FileText className="w-4 h-4 text-emerald-700" />
-                  <span>Single Project Audit</span>
-                </div>
-                <p className="text-[11px] text-neutral-500 mt-1">
-                  Full P&L statement + itemized daily operations & expenses ledger
-                </p>
+                <FileText className="w-4 h-4" />
+                <span>Single Project</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setExportMode('portfolio')}
-                className={`p-3 rounded-xl border text-left transition-all ${
+                className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                   exportMode === 'portfolio'
-                    ? 'border-emerald-700 bg-emerald-50/60 ring-1 ring-emerald-700'
-                    : 'border-neutral-200 hover:bg-neutral-50 text-neutral-600'
+                    ? 'bg-black text-white shadow-xs'
+                    : 'text-[#5C6661] hover:text-[#1E2522]'
                 }`}
               >
-                <div className="font-bold text-xs text-neutral-900 flex items-center gap-1.5">
-                  <Layers className="w-4 h-4 text-emerald-700" />
-                  <span>Full Portfolio Matrix</span>
-                </div>
-                <p className="text-[11px] text-neutral-500 mt-1">
-                  Cross-project comparison across all {projects.length} contracted sites
-                </p>
+                <Layers className="w-4 h-4" />
+                <span>Portfolio Matrix</span>
               </button>
             </div>
           </div>
@@ -122,18 +120,21 @@ export const PnLExportModal: React.FC<PnLExportModalProps> = ({
           {/* Project Dropdown if Single Mode */}
           {exportMode === 'single' && (
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-neutral-700">Select Landscaping Project</label>
-              <select
+              <label className="text-xs font-bold text-neutral-700 block">Select Landscaping Project</label>
+              <HeaderStyleDropdown
+                label="Project"
+                icon={<Building className="w-3.5 h-3.5" />}
+                title="Select Project"
                 value={selectedProjectId}
-                onChange={e => setSelectedProjectId(e.target.value)}
-                className="w-full text-xs px-3 py-2 border border-neutral-300 rounded-lg bg-white focus:outline-none focus:ring-1 focus:ring-emerald-700 font-medium"
-              >
-                {projects.map(p => (
-                  <option key={p.id} value={p.id}>
-                    {p.code} - {p.title} ({p.step1Enquiry.clientName})
-                  </option>
-                ))}
-              </select>
+                onChange={val => setSelectedProjectId(val)}
+                options={projects.map(p => ({
+                  value: p.id,
+                  label: `${p.code} · ${p.title}`,
+                  description: `Client: ${p.step1Enquiry.clientName}`,
+                }))}
+                className="w-full"
+                buttonClassName="w-full justify-between"
+              />
 
               {/* Selected Project Quick Snapshot */}
               {selectedProject && selectedProjectFin && (
@@ -222,39 +223,6 @@ export const PnLExportModal: React.FC<PnLExportModalProps> = ({
               <span className="font-semibold">{downloadSuccess}</span>
             </div>
           )}
-        </div>
-
-        {/* Modal Footer */}
-        <div className="border-t border-neutral-200 px-6 py-4 bg-neutral-50 flex items-center justify-between">
-          <div className="text-[11px] text-neutral-500">
-            Format: Standard RFC 4180 CSV (compatible with Excel, Sheets, Numbers)
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-3.5 py-2 text-xs font-semibold text-neutral-700 bg-white border border-neutral-300 hover:bg-neutral-100 rounded-lg transition-colors"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              disabled={projects.length === 0}
-              onClick={handleExport}
-              className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-emerald-800 hover:bg-emerald-900 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg transition-colors shadow-xs"
-            >
-              <Download className="w-4 h-4" />
-              <span>
-                {projects.length === 0
-                  ? 'No Projects to Export'
-                  : exportMode === 'single'
-                  ? `Download ${selectedProject?.code || 'Project'} CSV`
-                  : 'Download Portfolio CSV'}
-              </span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+    </AdaptiveModalShell>
   );
 };

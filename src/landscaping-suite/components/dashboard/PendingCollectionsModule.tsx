@@ -133,7 +133,14 @@ export const PendingCollectionsModule: React.FC = () => {
 
     const text = `Dear ${p.step1Enquiry.clientName},\n\nGreetings from TerraFlow Landscaping! This is a friendly reminder regarding the outstanding balance of ${currency}${item.fin.outstandingReceivable.toLocaleString('en-IN')} for your project "${p.title}" (${p.code}).\n\nTotal Contract: ${currency}${item.fin.totalContractValue.toLocaleString('en-IN')}\nPaid: ${currency}${item.fin.totalCollected.toLocaleString('en-IN')}\nOutstanding: ${currency}${item.fin.outstandingReceivable.toLocaleString('en-IN')}\n\nPlease let us know once the transfer is arranged. Thank you!\nTerraFlow Team`;
     const url = cleanPhone ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}` : `https://wa.me/?text=${encodeURIComponent(text)}`;
-    window.open(url, '_blank', 'noopener,noreferrer');
+    navigator.clipboard?.writeText(text).catch(() => {});
+    const link = document.createElement('a');
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
   };
 
   const handleDirectEmail = (item: { project: LandscapingProject; fin: FinancialOverview }) => {
@@ -354,8 +361,8 @@ export const PendingCollectionsModule: React.FC = () => {
 
           {/* Collections Table */}
           <div className="border border-neutral-200 rounded-xl overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+            <div className="overflow-x-auto no-scrollbar">
+              <table className="w-full min-w-[760px] text-left text-xs">
                 <thead className="bg-neutral-50 text-neutral-600 font-semibold border-b border-neutral-200">
                   <tr>
                     <th className="py-2.5 px-3 w-8">

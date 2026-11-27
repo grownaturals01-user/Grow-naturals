@@ -18,7 +18,19 @@ import {
   FolderCheck,
   History,
   Layers,
+  Sparkles,
+  ShieldCheck,
+  Building2,
+  AlertCircle,
+  Pencil,
+  Trash2,
+  X,
+  Check,
+  Truck
 } from 'lucide-react';
+import { fetchGSTDetails, SAMPLE_GST_PRESETS } from '../../utils/gstService';
+import { QuickTurfVarietySelector } from '../common/QuickTurfVarietySelector';
+import { EditActionButton, DeleteActionButton } from '../common/ActionIconButtons';
 
 interface Step1EnquiryProps {
   project: LandscapingProject;
@@ -56,8 +68,78 @@ export const Step1Enquiry: React.FC<Step1EnquiryProps> = ({ project }) => {
   } = useProjects();
 
   const [formData, setFormData] = useState<CustomerEnquiry>(project.step1Enquiry);
+  const initialOutside = project.step1Enquiry.locationType === 'Outside Madurai';
+  const initialOutstationCharge = Number(
+    project.step1Enquiry.outstationLogisticsCharge ?? (initialOutside ? 15000 : 0)
+  );
+  const [baseBudget, setBaseBudget] = useState<number>(
+    initialOutside
+      ? Math.max(0, (Number(project.step1Enquiry.estimatedBudget) || 0) - initialOutstationCharge)
+      : Number(project.step1Enquiry.estimatedBudget) || 0
+  );
+  const [outstationCharge, setOutstationCharge] = useState<number>(
+    initialOutstationCharge > 0 ? initialOutstationCharge : 15000
+  );
   const [customReq, setCustomReq] = useState('');
   const [isSavedNotice, setIsSavedNotice] = useState(false);
+
+  const isOutsideMadurai = formData.locationType === 'Outside Madurai';
+
+  const syncBudgetAndLocation = (
+    nextBase: number,
+    nextOutside: boolean,
+    nextCharge: number
+  ) => {
+    const safeBase = Math.max(0, Number(nextBase) || 0);
+    const safeCharge = nextOutside ? Math.max(0, Number(nextCharge) || 0) : 0;
+    setBaseBudget(safeBase);
+    if (nextOutside) setOutstationCharge(safeCharge);
+    setFormData((prev) => ({
+      ...prev,
+      locationType: nextOutside ? 'Outside Madurai' : 'Inside Madurai',
+      outstationLogisticsCharge: safeCharge,
+      estimatedBudget: safeBase + safeCharge,
+    }));
+  };
+
+  // GST state & auto-fetch
+  const [gstInput, setGstInput] = useState(formData.gstin || '');
+  const [gstFeedback, setGstFeedback] = useState<string | null>(formData.gstin ? `Verified GST (${formData.city || 'State'}) · Active ✓` : null);
+  const [gstError, setGstError] = useState<string | null>(null);
+  const [isFetchingGST, setIsFetchingGST] = useState(false);
+
+  const handleFetchGSTStep1 = (customGstin?: string) => {
+    const raw = (customGstin !== undefined ? customGstin : gstInput).trim();
+    if (!raw) {
+      setGstError('Please enter a 15-character GSTIN number');
+      setGstFeedback(null);
+      return;
+    }
+    setIsFetchingGST(true);
+    setGstError(null);
+    const res = fetchGSTDetails(raw);
+    setIsFetchingGST(false);
+    if (res.success && res.data) {
+      const d = res.data;
+      setGstInput(d.gstin);
+      setFormData(prev => ({
+        ...prev,
+        gstin: d.gstin,
+        companyName: d.companyName,
+        clientName: prev.clientName || d.tradeName || d.legalName,
+        siteAddress: d.siteAddress,
+        city: d.city,
+        pincode: d.pincode,
+        panNumber: d.panNumber,
+        taxpayerType: d.taxpayerType,
+      }));
+      setGstFeedback(`${d.state} (${d.stateCode}) · ${d.taxpayerType} · Active Registry ✓`);
+      setGstError(null);
+    } else {
+      setGstError(res.error || 'Failed to fetch GST details');
+      setGstFeedback(null);
+    }
+  };
 
   // Material change form state
   const [changeDesc, setChangeDesc] = useState('');
@@ -86,12 +168,40 @@ export const Step1Enquiry: React.FC<Step1EnquiryProps> = ({ project }) => {
     updateProjectStep(project.id, 'step1Enquiry', updated);
   };
 
-  const toggleRequirement = (req: string) => {
-    const exists = formData.projectRequirements.includes(req);
-    const updated = exists
-      ? formData.projectRequirements.filter(r => r !== req)
-      : [...formData.projectRequirements, req];
+  const [editingReqIndex, setEditingReqIndex] = useState<number | null>(null);
+  const [editingReqText, setEditingReqText] = useState('');
+
+  const handleStartEditReq = (index: number, text: string) => {
+    setEditingReqIndex(index);
+    setEditingReqText(text);
+  };
+
+  const handleSaveEditReq = (index: number) => {
+    const trimmed = editingReqText.trim();
+    if (!trimmed) return;
+    const updated = [...formData.projectRequirements];
+    updated[index] = trimmed;
     setFormData({ ...formData, projectRequirements: updated });
+    setEditingReqIndex(null);
+    setEditingReqText('');
+  };
+
+  const handleDeleteReq = (index: number) => {
+    const updated = formData.projectRequirements.filter((_, i) => i !== index);
+    setFormData({ ...formData, projectRequirements: updated });
+    if (editingReqIndex === index) {
+      setEditingReqIndex(null);
+      setEditingReqText('');
+    }
+  };
+
+  const handleAddSuggestedReq = (req: string) => {
+    if (!formData.projectRequirements.includes(req)) {
+      setFormData({
+        ...formData,
+        projectRequirements: [...formData.projectRequirements, req],
+      });
+    }
   };
 
   const addCustomRequirement = () => {
@@ -103,6 +213,14 @@ export const Step1Enquiry: React.FC<Step1EnquiryProps> = ({ project }) => {
       });
     }
     setCustomReq('');
+  };
+
+  const handleDeleteMaterialChange = (recId: string) => {
+    const updatedHistory = (formData.materialChangeHistory || []).filter(h => h.id !== recId);
+    setFormData({
+      ...formData,
+      materialChangeHistory: updatedHistory,
+    });
   };
 
   // Swap turf grass species directly from enquiry
@@ -208,7 +326,14 @@ export const Step1Enquiry: React.FC<Step1EnquiryProps> = ({ project }) => {
             <span className="text-[11px] font-medium text-neutral-600 pl-1.5">Enquiry Status:</span>
             <select
               value={formData.enquiryStatus || 'New Enquiry'}
-              onChange={e => handleStatusChange(e.target.value as EnquiryStatus)}
+              onChange={e => {
+                const val = e.target.value as EnquiryStatus;
+                if (val === 'Client Confirmed' || val === 'Quotation Approved') {
+                  approveAndConvertToProject(project.id);
+                } else {
+                  handleStatusChange(val);
+                }
+              }}
               className="text-xs font-semibold border-none rounded bg-white px-2 py-1 text-neutral-900 shadow-xs"
             >
               <option value="New Enquiry">New Enquiry</option>
@@ -216,7 +341,9 @@ export const Step1Enquiry: React.FC<Step1EnquiryProps> = ({ project }) => {
               <option value="Site Visit Completed">Site Visit Completed</option>
               <option value="Quotation Drafted">Quotation Drafted</option>
               <option value="Materials Revised">Materials Revised</option>
-              <option value="Quotation Approved">Quotation Approved</option>
+              <option value="Client Confirmed">Client Confirmed (Move to Works)</option>
+              <option value="No Response">No Response (Stands in Enquiry)</option>
+              <option value="Client Rejected">Client Rejected (Stands in Enquiry)</option>
               <option value="Enquiry Lost">Enquiry Dropped</option>
             </select>
           </div>
@@ -225,16 +352,16 @@ export const Step1Enquiry: React.FC<Step1EnquiryProps> = ({ project }) => {
           {project.isConvertedToProject ? (
             <div className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-emerald-800 bg-emerald-100 rounded-lg">
               <FolderCheck className="w-4 h-4" />
-              <span>Active Project (Moved to Project Menu)</span>
+              <span>Project Works (Active Execution)</span>
             </div>
           ) : (
             <button
               onClick={() => approveAndConvertToProject(project.id)}
               className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-emerald-800 hover:bg-emerald-900 rounded-lg transition-colors shadow-xs"
-              title="Customer approved quotation -> move to Active Projects menu"
+              title="Customer confirmed project -> move to Active Project Works"
             >
-              <CheckCircle2 className="w-4 h-4" />
-              <span>Approve Quotation & Move to Project</span>
+              <CheckCircle2 className="w-4 h-4 text-emerald-200" />
+              <span>Confirm Project & Move to Works</span>
             </button>
           )}
 
@@ -245,18 +372,21 @@ export const Step1Enquiry: React.FC<Step1EnquiryProps> = ({ project }) => {
           )}
 
           <button
+            type="button"
             onClick={handleSave}
-            className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-neutral-700 bg-neutral-100 hover:bg-neutral-200 rounded-lg transition-colors"
+            className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-black hover:bg-[#1E1E1E] rounded-full shadow-xs transition-all cursor-pointer"
+            title="Save Step 1 Enquiry Details"
           >
-            <Save className="w-3.5 h-3.5" />
-            <span>Save</span>
+            <Save className="w-3.5 h-3.5 text-[#A7E3BF]" />
+            <span>Save Enquiry</span>
           </button>
 
           <button
+            type="button"
             onClick={handleNextStep}
-            className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-neutral-800 hover:bg-neutral-900 rounded-lg transition-colors"
+            className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-[#1E2522] bg-[#FAF8F4] hover:bg-[#F7F3EC] border border-[#EAE5DC] rounded-full transition-colors cursor-pointer"
           >
-            <span>Site Visit</span>
+            <span>Next: Site Visit</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -288,39 +418,9 @@ export const Step1Enquiry: React.FC<Step1EnquiryProps> = ({ project }) => {
           </div>
         </div>
 
-        {/* Quick Turf Species Swap Selector */}
+        {/* Quick Dynamic Turf Variety Selector & Recalculator */}
         <div>
-          <label className="block text-xs font-bold text-neutral-800 mb-1.5">
-            1. Quick Turf Grass Variety Change (Auto-recalculates Lawn Quotation):
-          </label>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-            {TURF_SPECIES.map((turf, idx) => {
-              const isSelected = project.step3Quotation.items.some(
-                item => item.name.toLowerCase().includes(turf.name.toLowerCase().split(' ')[0])
-              );
-              return (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => handleSwapTurf(turf)}
-                  className={`p-2.5 rounded-lg border text-left transition-all ${
-                    isSelected
-                      ? 'bg-emerald-50 border-emerald-600 text-emerald-950 ring-1 ring-emerald-600'
-                      : 'border-neutral-200 hover:border-purple-300 hover:bg-neutral-50 text-neutral-700'
-                  }`}
-                >
-                  <div className="flex items-center justify-between font-semibold text-xs">
-                    <span>{turf.name.split(' ')[0]} {turf.name.split(' ')[1]}</span>
-                    <span className="text-emerald-800 tabular-nums">{formatCurrency(turf.price, currency)}/sq.ft</span>
-                  </div>
-                  <div className="text-[10px] text-neutral-500 mt-1 line-clamp-1">{turf.spec}</div>
-                  {isSelected && (
-                    <span className="text-[10px] text-emerald-700 font-bold mt-1 inline-block">✓ Active in Quote</span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
+          <QuickTurfVarietySelector project={project} />
         </div>
 
         {/* Add / Modify Custom Material in Quotation Form */}
@@ -400,14 +500,21 @@ export const Step1Enquiry: React.FC<Step1EnquiryProps> = ({ project }) => {
             </span>
             <div className="space-y-1 max-h-28 overflow-y-auto pr-1">
               {formData.materialChangeHistory.map(rec => (
-                <div key={rec.id} className="text-[11px] p-2 rounded bg-purple-50/60 border border-purple-100 flex items-center justify-between">
-                  <div>
+                <div key={rec.id} className="text-[11px] p-2 rounded bg-purple-50/60 border border-purple-100 flex items-center justify-between gap-2">
+                  <div className="flex-1">
                     <span className="font-semibold text-purple-900">{rec.description}</span>
                     <span className="text-neutral-500 ml-2">({rec.date} by {rec.changedBy})</span>
                   </div>
-                  <span className="font-bold tabular-nums text-purple-950">
-                    {formatCurrency(rec.previousQuotationTotal, currency)} → {formatCurrency(rec.newQuotationTotal, currency)}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="font-bold tabular-nums text-purple-950">
+                      {formatCurrency(rec.previousQuotationTotal, currency)} → {formatCurrency(rec.newQuotationTotal, currency)}
+                    </span>
+                    <DeleteActionButton
+                      size="sm"
+                      onClick={() => handleDeleteMaterialChange(rec.id)}
+                      title="Delete revision record"
+                    />
+                  </div>
                 </div>
               ))}
             </div>
@@ -427,8 +534,83 @@ export const Step1Enquiry: React.FC<Step1EnquiryProps> = ({ project }) => {
           </div>
 
           <div className="space-y-3">
+            {/* GSTIN Auto-Fetch Engine Box */}
+            <div className="p-3 bg-neutral-50 border border-neutral-200 rounded-lg space-y-2">
+              <div className="flex items-center justify-between">
+                <label className="text-[11px] font-bold text-neutral-800 flex items-center gap-1.5">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
+                  <span>GSTIN Lookup & Auto-Fetch</span>
+                </label>
+                <span className="text-[10px] text-neutral-400 font-mono">15-char Tax ID</span>
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <input
+                  type="text"
+                  maxLength={15}
+                  value={gstInput}
+                  onChange={e => setGstInput(e.target.value.toUpperCase())}
+                  placeholder="e.g. 29AAABO1984K1ZP"
+                  className="flex-1 px-2.5 py-1.5 text-xs font-mono font-semibold uppercase bg-white border border-neutral-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-700"
+                />
+                <button
+                  type="button"
+                  onClick={() => handleFetchGSTStep1()}
+                  disabled={isFetchingGST}
+                  className="px-3 py-1.5 rounded-lg bg-emerald-900 hover:bg-emerald-950 text-white text-xs font-bold flex items-center gap-1 shadow-xs transition-colors shrink-0"
+                >
+                  <Sparkles className="w-3 h-3 text-emerald-300" />
+                  <span>{isFetchingGST ? '...' : 'Auto Fetch'}</span>
+                </button>
+              </div>
+
+              {/* Sample GST quick buttons */}
+              <div className="flex items-center gap-1 flex-wrap pt-0.5">
+                <span className="text-[9px] font-bold text-neutral-400">Quick Test:</span>
+                {SAMPLE_GST_PRESETS.slice(0, 3).map(p => (
+                  <button
+                    key={p.gstin}
+                    type="button"
+                    onClick={() => handleFetchGSTStep1(p.gstin)}
+                    className="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-white border border-neutral-200 hover:bg-neutral-100 text-neutral-600 transition-colors"
+                  >
+                    + {p.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* Status / Error feedback */}
+              {gstFeedback && (
+                <div className="p-1.5 rounded bg-emerald-100/70 border border-emerald-300 text-emerald-900 text-[10px] font-medium flex items-center gap-1">
+                  <CheckCircle2 className="w-3 h-3 text-emerald-700 shrink-0" />
+                  <span>{gstFeedback}</span>
+                </div>
+              )}
+              {gstError && (
+                <div className="p-1.5 rounded bg-rose-50 border border-rose-200 text-rose-700 text-[10px] font-medium flex items-center gap-1">
+                  <AlertCircle className="w-3 h-3 text-rose-500 shrink-0" />
+                  <span>{gstError}</span>
+                </div>
+              )}
+            </div>
+
+            {/* Company Name */}
             <div>
-              <label className="block text-xs font-medium text-neutral-700 mb-1">Customer Full Name *</label>
+              <label className="block text-xs font-medium text-neutral-700 mb-1">Company / Organization Legal Name</label>
+              <div className="relative">
+                <Building2 className="w-3.5 h-3.5 text-neutral-400 absolute left-2.5 top-2.5" />
+                <input
+                  type="text"
+                  value={formData.companyName || ''}
+                  onChange={e => setFormData({ ...formData, companyName: e.target.value })}
+                  className="w-full pl-8 pr-3 py-2 text-xs border border-neutral-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-700"
+                  placeholder="e.g. Oberoi Luxury Resorts & Hotels Ltd"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-neutral-700 mb-1">Customer / Contact Full Name *</label>
               <input
                 type="text"
                 value={formData.clientName}
@@ -513,19 +695,87 @@ export const Step1Enquiry: React.FC<Step1EnquiryProps> = ({ project }) => {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-neutral-700 mb-1">Client Target Budget ({currency})</label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-xs font-medium text-neutral-700">
+                  {isOutsideMadurai ? `Base Target Budget (${currency})` : `Client Target Budget (${currency})`}
+                </label>
+                <span className="text-[11px] font-bold text-[#143D2B] tabular-nums">
+                  Total: {formatCurrency(formData.estimatedBudget, currency)}
+                </span>
+              </div>
               <div className="relative">
                 <Wallet className="w-3.5 h-3.5 text-neutral-400 absolute left-2.5 top-2.5" />
                 <input
                   type="number"
-                  value={formData.estimatedBudget}
-                  onChange={e => setFormData({ ...formData, estimatedBudget: Number(e.target.value) })}
+                  value={baseBudget}
+                  onChange={e => syncBudgetAndLocation(Number(e.target.value), isOutsideMadurai, outstationCharge)}
                   className="w-full pl-8 pr-3 py-2 text-xs border border-neutral-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-700 tabular-nums font-medium"
                   placeholder="500000"
                 />
               </div>
-              <p className="text-[11px] text-neutral-500 mt-1">
-                Indicative value: {formatCurrency(formData.estimatedBudget, currency)}
+
+              {/* Location Toggle: Outside Madurai + Dynamic Outstation Logistics Charge */}
+              <div className="mt-3 p-3 rounded-xl bg-[#FAF8F4] border border-[#EAE5DC] space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Truck className={`w-4 h-4 shrink-0 ${isOutsideMadurai ? 'text-[#6B4E1B]' : 'text-[#143D2B]'}`} />
+                    <div className="min-w-0">
+                      <span className="text-xs font-bold text-[#1E2522] block">
+                        Location · Outside Madurai
+                      </span>
+                      <span className="text-[10px] text-[#6B726E] block truncate">
+                        {isOutsideMadurai
+                          ? 'Outstation logistics charge added to budget'
+                          : 'Toggle ON to add outstation logistics charge'}
+                      </span>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={isOutsideMadurai}
+                    onClick={() =>
+                      syncBudgetAndLocation(baseBudget, !isOutsideMadurai, outstationCharge)
+                    }
+                    className={`relative inline-flex h-5 w-10 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none ${
+                      isOutsideMadurai ? 'bg-black' : 'bg-[#D5CEC2]'
+                    }`}
+                  >
+                    <span
+                      className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition duration-200 ${
+                        isOutsideMadurai ? 'translate-x-5' : 'translate-x-0'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {isOutsideMadurai && (
+                  <div className="pt-2 border-t border-[#EAE5DC] space-y-1.5 animate-fade-in">
+                    <div className="flex items-center justify-between">
+                      <label className="text-[11px] font-bold text-[#1E2522]">
+                        Outstation Logistics Charge ({currency})
+                      </label>
+                      <span className="text-[10px] font-bold text-[#6B4E1B] bg-[#FCF3E1] px-2 py-0.5 rounded-full tabular-nums">
+                        +{formatCurrency(outstationCharge, currency)}
+                      </span>
+                    </div>
+                    <input
+                      type="number"
+                      min="0"
+                      value={outstationCharge}
+                      onChange={e =>
+                        syncBudgetAndLocation(baseBudget, true, Number(e.target.value))
+                      }
+                      className="w-full px-3 py-1.5 text-xs bg-white border border-[#EAE5DC] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#143D2B] font-mono font-bold text-[#1E2522]"
+                      placeholder="15000"
+                    />
+                  </div>
+                )}
+              </div>
+
+              <p className="text-[11px] text-neutral-500 mt-1.5 tabular-nums">
+                Estimated Budget Total: <strong>{formatCurrency(formData.estimatedBudget, currency)}</strong>
+                {isOutsideMadurai && ` (Base ${formatCurrency(baseBudget, currency)} + Logistics ${formatCurrency(outstationCharge, currency)})`}
               </p>
             </div>
           </div>
@@ -607,56 +857,156 @@ export const Step1Enquiry: React.FC<Step1EnquiryProps> = ({ project }) => {
             <h3 className="text-sm font-bold text-neutral-900 flex items-center justify-between">
               <span>Required Scope Elements</span>
               <span className="text-xs font-semibold text-emerald-800">
-                {formData.projectRequirements.length} selected
+                {formData.projectRequirements.length} added
               </span>
             </h3>
-            <p className="text-xs text-neutral-500 mt-0.5">Check elements requested during initial consultation.</p>
+            <p className="text-xs text-neutral-500 mt-0.5">Elements requested by client. Edit, delete, or add as needed.</p>
           </div>
 
+          {/* List of requirements or empty state */}
           <div className="space-y-2 max-h-[360px] overflow-y-auto pr-1">
-            {COMMON_REQUIREMENTS.map((req, i) => {
-              const isChecked = formData.projectRequirements.includes(req);
-              return (
-                <label
-                  key={i}
-                  className={`flex items-start gap-2.5 p-2 rounded-lg text-xs cursor-pointer border transition-colors ${
-                    isChecked
-                      ? 'bg-emerald-50/60 border-emerald-300 text-emerald-950 font-medium'
-                      : 'border-neutral-200 hover:bg-neutral-50 text-neutral-700'
-                  }`}
+            {formData.projectRequirements.length === 0 ? (
+              <div className="p-4 rounded-xl border border-dashed border-neutral-300 text-center bg-neutral-50/60">
+                <p className="text-xs font-semibold text-neutral-700">No scope elements added yet</p>
+                <p className="text-[11px] text-neutral-400 mt-0.5">Options start empty. Click a suggestion below or type a custom element to add it.</p>
+              </div>
+            ) : (
+              formData.projectRequirements.map((req, i) => {
+                const isEditing = editingReqIndex === i;
+                if (isEditing) {
+                  return (
+                    <div key={i} className="flex items-center gap-1.5 p-2 bg-emerald-50/80 border border-emerald-300 rounded-lg">
+                      <input
+                        type="text"
+                        value={editingReqText}
+                        onChange={e => setEditingReqText(e.target.value)}
+                        onKeyDown={e => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleSaveEditReq(i);
+                          } else if (e.key === 'Escape') {
+                            e.preventDefault();
+                            setEditingReqIndex(null);
+                          }
+                        }}
+                        autoFocus
+                        className="flex-1 px-2 py-1 text-xs bg-white border border-emerald-400 rounded focus:outline-none focus:ring-1 focus:ring-emerald-700 font-medium"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleSaveEditReq(i)}
+                        className="p-1 rounded bg-emerald-700 hover:bg-emerald-800 text-white transition-colors"
+                        title="Save edit"
+                      >
+                        <Check className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditingReqIndex(null)}
+                        className="p-1 rounded bg-neutral-200 hover:bg-neutral-300 text-neutral-700 transition-colors"
+                        title="Cancel"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  );
+                }
+
+                return (
+                  <div
+                    key={i}
+                    className="flex items-center justify-between gap-2 p-2.5 rounded-lg text-xs border border-neutral-200 bg-white hover:border-emerald-300 hover:bg-neutral-50/70 transition-all group"
+                  >
+                    <span className="font-medium text-neutral-800 break-words flex-1">{req}</span>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <EditActionButton
+                        size="sm"
+                        onClick={() => handleStartEditReq(i, req)}
+                        title="Edit requirement"
+                      />
+                      <DeleteActionButton
+                        size="sm"
+                        onClick={() => handleDeleteReq(i)}
+                        title="Delete requirement"
+                      />
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          {/* Quick Suggestions Chips (only if not already added) */}
+          <div className="pt-2 border-t border-neutral-100">
+            <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider block mb-1.5">
+              Quick Suggestions (Click to Add):
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {COMMON_REQUIREMENTS.filter(r => !formData.projectRequirements.includes(r)).slice(0, 8).map(sug => (
+                <button
+                  key={sug}
+                  type="button"
+                  onClick={() => handleAddSuggestedReq(sug)}
+                  className="text-[11px] px-2 py-0.5 rounded-full bg-neutral-100 hover:bg-emerald-50 hover:text-emerald-800 hover:border-emerald-200 border border-neutral-200 text-neutral-600 transition-colors"
                 >
-                  <input
-                    type="checkbox"
-                    checked={isChecked}
-                    onChange={() => toggleRequirement(req)}
-                    className="mt-0.5 rounded text-emerald-700 focus:ring-emerald-600"
-                  />
-                  <span>{req}</span>
-                </label>
-              );
-            })}
+                  + {sug}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="pt-2 border-t border-neutral-100">
-            <label className="block text-xs font-medium text-neutral-700 mb-1">Add Custom Requirement</label>
+            <label className="block text-xs font-medium text-neutral-700 mb-1">Add Custom Scope Element</label>
             <div className="flex gap-2">
               <input
                 type="text"
                 value={customReq}
                 onChange={e => setCustomReq(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), addCustomRequirement())}
-                placeholder="e.g. Zen Buddha Statue with pond"
+                placeholder="e.g. Zen Buddha Statue with lily pond"
                 className="flex-1 px-3 py-1.5 text-xs border border-neutral-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-700"
               />
               <button
                 type="button"
                 onClick={addCustomRequirement}
-                className="px-3 py-1.5 text-xs font-semibold text-neutral-700 bg-neutral-100 hover:bg-neutral-200 rounded-lg transition-colors"
+                className="px-3.5 py-1.5 text-xs font-semibold text-white bg-emerald-800 hover:bg-emerald-900 rounded-lg transition-colors shadow-2xs flex items-center gap-1"
               >
-                Add
+                <Plus className="w-3.5 h-3.5" /> Add
               </button>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* Bottom Save & Next Step Bar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-[#EAE5DC] mt-4">
+        <div className="flex items-center gap-2">
+          {isSavedNotice && (
+            <span className="text-xs text-[#185437] bg-[#E2F2E8] border border-[#CBE4D4] px-3 py-1.5 rounded-full flex items-center gap-1.5 font-bold animate-fade-in shadow-2xs">
+              <CheckCircle className="w-4 h-4 text-[#17593A]" />
+              <span>Step 1: Enquiry details saved successfully!</span>
+            </span>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={handleSave}
+            className="flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold text-white bg-black hover:bg-[#1E1E1E] rounded-full shadow-xs transition-all cursor-pointer"
+          >
+            <Save className="w-3.5 h-3.5 text-[#A7E3BF]" />
+            <span>Save Enquiry</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleNextStep}
+            className="flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold text-[#184B8C] bg-[#E9F2FC] hover:bg-[#D6E6F9] border border-[#D6E6F9] rounded-full shadow-2xs transition-all cursor-pointer"
+          >
+            <span>Proceed to Step 2: Site Assessment</span>
+            <ArrowRight className="w-3.5 h-3.5 text-[#184B8C]" />
+          </button>
         </div>
       </div>
     </div>

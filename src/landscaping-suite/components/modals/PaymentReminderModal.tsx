@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { LandscapingProject } from '../../types/landscaping';
 import { calculateProjectFinancials, formatCurrency } from '../../utils/calculations';
+import { AdaptiveModalShell } from '../common/AdaptiveModalShell';
 import {
   X,
   MessageSquare,
@@ -155,7 +156,14 @@ export const PaymentReminderModal: React.FC<PaymentReminderModalProps> = ({
     const text = generatePersonalizedMessage(recipient, customBody);
     const encoded = encodeURIComponent(text);
     const url = cleanPhone ? `https://wa.me/${cleanPhone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
-    window.open(url, '_blank', 'noopener,noreferrer');
+    navigator.clipboard?.writeText(text).catch(() => {});
+    const link = document.createElement('a');
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
   };
 
   const handleOpenEmail = (recipient: SelectedRecipient) => {
@@ -187,64 +195,72 @@ export const PaymentReminderModal: React.FC<PaymentReminderModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl max-w-4xl w-full shadow-2xl my-6 border border-neutral-200 overflow-hidden flex flex-col max-h-[92vh]">
-        {/* Header Bar */}
-        <div className="bg-emerald-900 text-white px-6 py-4 flex items-center justify-between shrink-0">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="p-1 rounded bg-emerald-800 text-emerald-200">
-                <Send className="w-4 h-4" />
-              </span>
-              <h2 className="text-base font-bold tracking-tight">
-                Customer Payment Reminders Dispatcher
-              </h2>
-            </div>
-            <p className="text-xs text-emerald-200 mt-0.5">
-              Generating reminders for {recipients.length} client{recipients.length > 1 ? 's' : ''} with total receivables of{' '}
-              <strong className="text-white font-semibold">
-                {formatCurrency(totalOutstandingSum, currency)}
-              </strong>
-            </p>
-          </div>
+    <AdaptiveModalShell
+      isOpen={true}
+      onClose={onClose}
+      title="Payment Reminders"
+      subtitle={`${recipients.length} client${recipients.length > 1 ? 's' : ''} · Receivables: ${formatCurrency(totalOutstandingSum, currency)}`}
+      icon={<Send className="w-5 h-5 text-[#143D2B]" />}
+      defaultMode="popup"
+      extendPopupWidth="max-w-5xl lg:max-w-6xl"
+      extendSidebarWidth="w-full sm:w-[820px] lg:w-[960px] max-w-[96vw]"
+      bodyClassName="p-6 space-y-6"
+      footer={
+        <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 w-full">
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-emerald-300 hover:text-white hover:bg-emerald-800/80 transition-colors"
+            className="py-2.5 px-5 rounded-full font-semibold text-xs text-[#5C6661] hover:text-[#1E2522] bg-[#FAF8F4] hover:bg-[#F7F3EC] border border-[#EAE5DC] transition-all text-center cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (recipients.length > 0) {
+                if (activeChannel === 'whatsapp') {
+                  handleOpenWhatsApp(recipients[0]);
+                } else {
+                  handleOpenEmail(recipients[0]);
+                }
+              }
+            }}
+            className="py-2.5 px-6 rounded-full font-bold text-xs sm:text-sm bg-black text-white hover:bg-[#1E1E1E] transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer active:scale-95"
+          >
+            <Send className="w-4 h-4 text-[#A7E3BF]" />
+            <span>Send Reminders</span>
           </button>
         </div>
-
-        {/* Content Body */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">
-          {/* Top Selection: Channel & Template Type */}
+      }
+    >
+      {/* Top Selection: Channel & Template Type */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Channel Tabs */}
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-neutral-700">Communication Channel</label>
-              <div className="grid grid-cols-2 gap-2 bg-neutral-100 p-1 rounded-xl">
+              <label className="text-xs font-bold text-[#1E2522]">Communication Channel</label>
+              <div className="grid grid-cols-2 gap-2 bg-[#F7F3EC] border border-[#EFE9DF] p-1 rounded-full">
                 <button
                   type="button"
                   onClick={() => setActiveChannel('whatsapp')}
-                  className={`flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-semibold transition-all ${
+                  className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                     activeChannel === 'whatsapp'
-                      ? 'bg-emerald-700 text-white shadow-xs'
-                      : 'text-neutral-600 hover:text-neutral-900'
+                      ? 'bg-black text-white shadow-xs'
+                      : 'text-[#5C6661] hover:text-[#1E2522]'
                   }`}
                 >
-                  <MessageSquare className="w-4 h-4 text-emerald-200" />
-                  <span>WhatsApp Reminder</span>
+                  <MessageSquare className={`w-4 h-4 ${activeChannel === 'whatsapp' ? 'text-[#A7E3BF]' : 'text-[#185437]'}`} />
+                  <span>WhatsApp</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveChannel('email')}
-                  className={`flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-semibold transition-all ${
+                  className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                     activeChannel === 'email'
-                      ? 'bg-emerald-700 text-white shadow-xs'
-                      : 'text-neutral-600 hover:text-neutral-900'
+                      ? 'bg-black text-white shadow-xs'
+                      : 'text-[#5C6661] hover:text-[#1E2522]'
                   }`}
                 >
-                  <Mail className="w-4 h-4 text-emerald-200" />
+                  <Mail className={`w-4 h-4 ${activeChannel === 'email' ? 'text-[#A7E3BF]' : 'text-[#184B8C]'}`} />
                   <span>Email Statement</span>
                 </button>
               </div>
@@ -419,25 +435,6 @@ export const PaymentReminderModal: React.FC<PaymentReminderModalProps> = ({
               })}
             </div>
           </div>
-        </div>
-
-        {/* Footer */}
-        <div className="border-t border-neutral-200 px-6 py-3.5 bg-neutral-50 flex items-center justify-between shrink-0">
-          <div className="text-xs text-neutral-500">
-            Selected: <strong className="text-neutral-800">{recipients.length} clients</strong> · Total:{' '}
-            <strong className="text-neutral-800">{formatCurrency(totalOutstandingSum, currency)}</strong>
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-1.5 text-xs font-semibold text-neutral-700 bg-white border border-neutral-300 hover:bg-neutral-100 rounded-lg transition-colors"
-            >
-              Close
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+    </AdaptiveModalShell>
   );
 };

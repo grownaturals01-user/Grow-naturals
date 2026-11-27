@@ -2,7 +2,9 @@ import React, { useState } from 'react';
 import { LandscapingProject, CompletionSettlementData } from '../../types/landscaping';
 import { useProjects } from '../../context/ProjectContext';
 import { calculateProjectFinancials, formatCurrency } from '../../utils/calculations';
-import { Award, CheckCircle2, DollarSign, Printer, Save, ShieldCheck, Star, Users, Check, Clock } from 'lucide-react';
+import { Award, CheckCircle2, DollarSign, Printer, Save, ShieldCheck, Star, Users, Check, Clock, Camera, Image as ImageIcon, Upload, Eye } from 'lucide-react';
+import { ConstructionPhasePhotos } from '../project-detail/ConstructionPhasePhotos';
+import { AdaptiveModalShell } from '../common/AdaptiveModalShell';
 
 interface Step7CompletionSettlementProps {
   project: LandscapingProject;
@@ -13,10 +15,12 @@ export const Step7CompletionSettlement: React.FC<Step7CompletionSettlementProps>
   project,
   onOpenSettlementModal,
 }) => {
-  const { updateProjectStep, recordFinalSettlement, currency } = useProjects();
+  const { updateProjectStep, recordFinalSettlement, addProjectDocument, currency } = useProjects();
   const financials = calculateProjectFinancials(project);
   const [data, setData] = useState<CompletionSettlementData>(project.step7Settlement);
   const [isSavedNotice, setIsSavedNotice] = useState(false);
+  const [showPhotoTrackerModal, setShowPhotoTrackerModal] = useState(false);
+  const [activePhotoTab, setActivePhotoTab] = useState<'comparison' | 'all'>('comparison');
 
   // Settlement payment form state
   const [settlementAmount, setSettlementAmount] = useState(financials.outstandingReceivable);
@@ -536,6 +540,62 @@ export const Step7CompletionSettlement: React.FC<Step7CompletionSettlementProps>
           </div>
         </div>
       </div>
+
+      {/* Row 3: Handover Image Upload with Before & After and Total Site Photos */}
+      <div className="bg-white border border-neutral-200 rounded-2xl p-5 shadow-xs space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-neutral-100">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="p-1.5 rounded-lg bg-emerald-100 text-emerald-800">
+                <Camera className="w-4 h-4" />
+              </span>
+              <h3 className="text-sm font-bold text-neutral-900">
+                Handover Site Photos & Before / After Transformation
+              </h3>
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                {(project.documents || []).filter(d => d.category === 'Site Photo' || d.mimeType?.startsWith('image/')).length} Photos Recorded
+              </span>
+            </div>
+            <p className="text-xs text-neutral-500 mt-1">
+              Final site photographic sign-off. Compare pre-construction condition with finished lush landscape, and view all operational site photos.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShowPhotoTrackerModal(true)}
+              className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-emerald-800 hover:bg-emerald-900 rounded-xl transition-all shadow-xs cursor-pointer active:scale-95"
+            >
+              <Upload className="w-3.5 h-3.5" />
+              <span>Capture / Upload Site Photo</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Embedded Before & After / Photo Gallery Quick View */}
+        <ConstructionPhasePhotos project={project} isModal={false} />
+      </div>
+
+      {/* Full Modal for Photo Tracker if requested via button */}
+      {showPhotoTrackerModal && (
+        <AdaptiveModalShell
+          isOpen={showPhotoTrackerModal}
+          onClose={() => setShowPhotoTrackerModal(false)}
+          title="Handover & Site Photo Tracker"
+          subtitle={`${project.code} — ${project.title}`}
+          icon={<Camera className="w-5 h-5 text-emerald-800" />}
+          defaultMode="popup"
+          extendPopupWidth="max-w-5xl"
+          bodyClassName="p-4 sm:p-6"
+        >
+          <ConstructionPhasePhotos
+            project={project}
+            isModal={true}
+            onClose={() => setShowPhotoTrackerModal(false)}
+          />
+        </AdaptiveModalShell>
+      )}
     </div>
   );
 };

@@ -1,0 +1,211 @@
+/**
+ * test-shield.css
+ * Comprehensive Scoped CSS Shield for embedding `test` inside GNBilling-new.
+ * Neutralizes global Bootstrap 5, DreamsPOS SCSS, and base.css element resets
+ * so `test` renders pixel-for-pixel identically to its standalone version.
+ * ZERO modifications to the `test/` directory.
+ */
+
+/* ==========================================================================
+   1. Global Container & Font Enforcement
+   ========================================================================== */
+.gn-project-scope,
+.gn-project-scope *,
+.gn-project-scope *::before,
+.gn-project-scope *::after {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  box-sizing: border-box;
+}
+
+.gn-project-scope {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: 100vh !important;
+  min-height: 100dvh !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  left: 0 !important;
+  position: relative !important;
+  background-color: #fbf9f5 !important;
+  color: #1f2937 !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+body.gn-project-body {
+  background-color: #fbf9f5 !important;
+}
+
+/* ==========================================================================
+   2. Neutralize Bootstrap 5 Headings (h1 - h6)
+   Bootstrap sets font-size: calc(1.3rem + .6vw), margin-bottom: .5rem, etc.
+   ========================================================================== */
+.gn-project-scope h1,
+.gn-project-scope h2,
+.gn-project-scope h3,
+.gn-project-scope h4,
+.gn-project-scope h5,
+.gn-project-scope h6 {
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  color: inherit;
+}
+
+/* ==========================================================================
+   3. Neutralize Bootstrap Paragraphs (p)
+   Bootstrap sets margin-top: 0; margin-bottom: 1rem;
+   ========================================================================== */
+.gn-project-scope p {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+/* ==========================================================================
+   4. Neutralize Bootstrap Buttons & Controls
+   Bootstrap sets margin: 0, text-transform, line-height, etc.
+   ========================================================================== */
+.gn-project-scope button {
+  margin: 0;
+  text-transform: none;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+  background-image: none;
+  border-style: solid;
+}
+
+.gn-project-scope input,
+.gn-project-scope textarea,
+.gn-project-scope select {
+  margin: 0;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.gn-project-scope a {
+  color: inherit;
+  text-decoration: inherit;
+}
+
+.gn-project-scope a:hover {
+  color: inherit;
+  text-decoration: inherit;
+}
+
+.gn-project-scope hr {
+  margin: 0;
+  color: inherit;
+  border-top-width: 1px;
+}
+
+/* ==========================================================================
+   5. Select Elements Full Pill Appearance (matching test/src/index.css)
+   ========================================================================== */
+.gn-project-scope select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-color: #ffffff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23737373' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.85rem center;
+  background-size: 1rem 1rem;
+  border: 1px solid rgba(229, 231, 235, 0.95);
+  color: #1f2937;
+  padding: 0.5rem 2.4rem 0.5rem 1rem;
+  border-radius: 9999px;
+  font-weight: 700;
+  font-size: 0.8125rem;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.gn-project-scope select:hover {
+  border-color: #cbd5e1;
+  background-color: #f8fafc;
+}
+
+.gn-project-scope select:focus {
+  outline: none;
+  border-color: #111827;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.4);
+  background-color: #ffffff;
+}
+
+/* ==========================================================================
+   6. Custom Terra Dropdown Panels & Items
+   ========================================================================== */
+.gn-project-scope .terra-dropdown-menu {
+  background-color: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  border-radius: 1.5rem;
+  box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.12), 0 4px 12px -2px rgba(0, 0, 0, 0.04);
+  padding: 0.75rem;
+}
+
+.gn-project-scope .terra-dropdown-item {
+  color: #1f2937;
+  font-weight: 700;
+  font-size: 0.875rem;
+  border-radius: 0.75rem;
+  padding: 0.625rem 0.875rem;
+  transition: all 0.15s ease-in-out;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.gn-project-scope .terra-dropdown-item:hover {
+  background-color: #f9fafb;
+  color: #111827;
+}
+
+/* ==========================================================================
+   7. Protect Tailwind Font Sizes from Element Specificity Collisions
+   ========================================================================== */
+.gn-project-scope .text-xs,
+.gn-project-scope [class*="text-xs"] {
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+.gn-project-scope .text-sm,
+.gn-project-scope [class*="text-sm"] {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.gn-project-scope .text-base,
+.gn-project-scope [class*="text-base"] {
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+
+.gn-project-scope .text-lg,
+.gn-project-scope [class*="text-lg"] {
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+}
+
+.gn-project-scope .text-xl,
+.gn-project-scope [class*="text-xl"] {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+}
+
+.gn-project-scope .font-bold,
+.gn-project-scope [class*="font-bold"] {
+  font-weight: 700;
+}
+
+.gn-project-scope .font-extrabold,
+.gn-project-scope [class*="font-extrabold"] {
+  font-weight: 800;
+}

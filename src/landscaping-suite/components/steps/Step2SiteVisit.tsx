@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import { LandscapingProject, SiteVisitAssessment, SitePhoto } from '../../types/landscaping';
 import { useProjects } from '../../context/ProjectContext';
 import { formatCurrency } from '../../utils/calculations';
-import { MapPin, Ruler, Compass, Droplets, Truck, Camera, Plus, Trash2, Save, ArrowRight, CheckCircle, Calendar, Clock, Sparkles, CalendarDays } from 'lucide-react';
+import { MapPin, Ruler, Camera, Plus, Trash2, Save, ArrowRight, CheckCircle, Calendar, Clock, Sparkles, CalendarDays, Pencil, X, Check } from 'lucide-react';
 import { AiQuickQuoteModal } from '../modals/AiQuickQuoteModal';
+import { EditActionButton, DeleteActionButton } from '../common/ActionIconButtons';
 
 interface Step2SiteVisitProps {
   project: LandscapingProject;
@@ -19,11 +20,6 @@ export const Step2SiteVisit: React.FC<Step2SiteVisitProps> = ({ project }) => {
   const [newPhotoTitle, setNewPhotoTitle] = useState('');
   const [newPhotoCat, setNewPhotoCat] = useState<SitePhoto['category']>('Site Boundary');
   const [newPhotoCaption, setNewPhotoCaption] = useState('');
-
-  // New machinery state
-  const [machName, setMachName] = useState('');
-  const [machHours, setMachHours] = useState(4);
-  const [machRate, setMachRate] = useState(1000);
 
   const calculatedDistanceCharge = data.isFreeVisit ? 0 : data.distanceFromHubKm * data.ratePerKm;
 
@@ -83,33 +79,35 @@ export const Step2SiteVisit: React.FC<Step2SiteVisitProps> = ({ project }) => {
     });
   };
 
-  const addMachinery = () => {
-    if (!machName.trim()) return;
-    setData({
-      ...data,
-      requiredMachinery: [
-        ...data.requiredMachinery,
-        {
-          name: machName.trim(),
-          estimatedHours: Number(machHours) || 0,
-          hourlyRate: Number(machRate) || 0,
-        },
-      ],
-    });
-    setMachName('');
+
+  // Photo edit state
+  const [editingPhotoId, setEditingPhotoId] = useState<string | null>(null);
+  const [editPhotoTitle, setEditPhotoTitle] = useState('');
+  const [editPhotoCat, setEditPhotoCat] = useState<SitePhoto['category']>('Site Boundary');
+  const [editPhotoCaption, setEditPhotoCaption] = useState('');
+
+  const startEditPhoto = (photo: SitePhoto) => {
+    setEditingPhotoId(photo.id);
+    setEditPhotoTitle(photo.title);
+    setEditPhotoCat(photo.category);
+    setEditPhotoCaption(photo.caption);
   };
 
-  const removeMachinery = (index: number) => {
-    setData({
-      ...data,
-      requiredMachinery: data.requiredMachinery.filter((_, i) => i !== index),
-    });
+  const saveEditPhoto = (photoId: string) => {
+    const updated = data.photos.map(p =>
+      p.id === photoId
+        ? {
+            ...p,
+            title: editPhotoTitle.trim() || p.title,
+            category: editPhotoCat,
+            caption: editPhotoCaption.trim(),
+          }
+        : p
+    );
+    setData({ ...data, photos: updated });
+    setEditingPhotoId(null);
   };
 
-  const totalMachineryCost = data.requiredMachinery.reduce(
-    (sum, m) => sum + m.estimatedHours * m.hourlyRate,
-    0
-  );
 
   return (
     <div className="space-y-6">
@@ -142,17 +140,20 @@ export const Step2SiteVisit: React.FC<Step2SiteVisitProps> = ({ project }) => {
             </span>
           )}
           <button
+            type="button"
             onClick={handleSave}
-            className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-neutral-700 bg-neutral-100 hover:bg-neutral-200 rounded-lg transition-colors"
+            className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-black hover:bg-[#1E1E1E] rounded-full shadow-xs transition-all cursor-pointer"
+            title="Save Step 2 Site Visit Assessment"
           >
-            <Save className="w-3.5 h-3.5" />
+            <Save className="w-3.5 h-3.5 text-[#A7E3BF]" />
             <span>Save Assessment</span>
           </button>
           <button
+            type="button"
             onClick={handleNextStep}
-            className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-emerald-800 hover:bg-emerald-900 rounded-lg transition-colors"
+            className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-[#185437] bg-[#E2F2E8] hover:bg-[#CBE4D4] border border-[#CBE4D4] rounded-full transition-colors cursor-pointer"
           >
-            <span>Proceed to Quotation</span>
+            <span>Proceed to Step 3: Quotation</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -420,224 +421,7 @@ export const Step2SiteVisit: React.FC<Step2SiteVisitProps> = ({ project }) => {
         )}
       </div>
 
-      {/* Row 3: Environmental, Soil & Water Parameters */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white border border-neutral-200 rounded-xl p-5 space-y-4">
-          <div className="border-b border-neutral-100 pb-3">
-            <h3 className="text-sm font-bold text-neutral-900 flex items-center gap-2">
-              <Compass className="w-4 h-4 text-emerald-700" />
-              <span>Topography, Soil & Sunlight Profile</span>
-            </h3>
-            <p className="text-xs text-neutral-500 mt-0.5">Critical ecological inputs determining botanical survival.</p>
-          </div>
 
-          <div className="space-y-3">
-            <div>
-              <label className="block text-xs font-medium text-neutral-700 mb-1">Slope & Grading Profile</label>
-              <select
-                value={data.measurements.slopeGrading}
-                onChange={e =>
-                  setData({
-                    ...data,
-                    measurements: { ...data.measurements, slopeGrading: e.target.value as any },
-                  })
-                }
-                className="w-full px-3 py-2 text-xs border border-neutral-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-700 bg-white"
-              >
-                <option value="Flat">Flat Level Ground</option>
-                <option value="Gentle Slope">Gentle Slope (1-3% natural grade)</option>
-                <option value="Moderate Slope">Moderate Slope (requires terrace or retaining ledge)</option>
-                <option value="Steep Hillside">Steep Hillside (needs geo-textile erosion control)</option>
-                <option value="Multi-tiered Terraces">Multi-tiered Architectural Terraces</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-neutral-700 mb-1">Native Soil Type</label>
-              <select
-                value={data.measurements.soilType}
-                onChange={e =>
-                  setData({
-                    ...data,
-                    measurements: { ...data.measurements, soilType: e.target.value as any },
-                  })
-                }
-                className="w-full px-3 py-2 text-xs border border-neutral-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-700 bg-white"
-              >
-                <option value="Red Loam Soil">Red Loam Soil (Ideal drainage & nutrient balance)</option>
-                <option value="Clayey Loam">Clayey Loam (High moisture hold; requires river sand aeration)</option>
-                <option value="Sandy Loam">Sandy Loam (Fast drainage; needs extra organic compost)</option>
-                <option value="Rocky / Gravelly">Rocky / Gravelly (Requires excavation & topsoil import)</option>
-                <option value="Black Cotton Soil">Black Cotton Soil (Expansive; requires sub-base protection)</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-neutral-700 mb-1">Sunlight Exposure</label>
-              <select
-                value={data.measurements.sunlightExposure}
-                onChange={e =>
-                  setData({
-                    ...data,
-                    measurements: { ...data.measurements, sunlightExposure: e.target.value as any },
-                  })
-                }
-                className="w-full px-3 py-2 text-xs border border-neutral-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-700 bg-white"
-              >
-                <option value="Full Direct Sun (6+ hrs)">Full Direct Sun (6+ hrs - Perfect for Bermuda / Zoysia)</option>
-                <option value="Partial Shade / Dappled">Partial Shade / Dappled (Suitable for St. Augustine / Korean)</option>
-                <option value="Dense Shade">Dense Shade (&lt; 2 hrs sun - Shade groundcovers recommended)</option>
-                <option value="Morning Sun Only">Morning Sun Only (Gentle East exposure)</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-neutral-700 mb-1">Site Logistics & Machine Access</label>
-              <select
-                value={data.measurements.siteAccessibility}
-                onChange={e =>
-                  setData({
-                    ...data,
-                    measurements: { ...data.measurements, siteAccessibility: e.target.value as any },
-                  })
-                }
-                className="w-full px-3 py-2 text-xs border border-neutral-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-700 bg-white"
-              >
-                <option value="Direct Truck Access">Direct Truck Access (Tipper truck unloads at lawn edge)</option>
-                <option value="Narrow Alley (< 8ft)">Narrow Alley (&lt; 8ft - Mini-tempo / wheelbarrow transfer)</option>
-                <option value="Stairs & Freight Lift">Stairs & Freight Lift (Rooftop / penthouse transport)</option>
-                <option value="Manual Carry Only">Manual Carry Only (High labour haulage requirement)</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        {/* Water & Required Machinery */}
-        <div className="bg-white border border-neutral-200 rounded-xl p-5 space-y-4">
-          <div className="border-b border-neutral-100 pb-3">
-            <h3 className="text-sm font-bold text-neutral-900 flex items-center gap-2">
-              <Droplets className="w-4 h-4 text-emerald-700" />
-              <span>Water Infrastructure & Heavy Machinery</span>
-            </h3>
-            <p className="text-xs text-neutral-500 mt-0.5">Irrigation water viability and equipment logistics.</p>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-medium text-neutral-700 mb-1">Water Supply Source</label>
-              <select
-                value={data.measurements.waterSource}
-                onChange={e =>
-                  setData({
-                    ...data,
-                    measurements: { ...data.measurements, waterSource: e.target.value as any },
-                  })
-                }
-                className="w-full px-3 py-2 text-xs border border-neutral-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-700 bg-white"
-              >
-                <option value="Deep Borewell">Deep Borewell</option>
-                <option value="Municipal Supply">Municipal Supply</option>
-                <option value="Water Tanker">Water Tanker Delivery</option>
-                <option value="Rainwater Harvesting Pit">Rainwater Harvesting Pit</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-neutral-700 mb-1">Water TDS (ppm)</label>
-              <input
-                type="number"
-                value={data.measurements.waterTdsPpm}
-                onChange={e =>
-                  setData({
-                    ...data,
-                    measurements: { ...data.measurements, waterTdsPpm: Number(e.target.value) },
-                  })
-                }
-                className="w-full px-3 py-2 text-xs border border-neutral-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-700 tabular-nums"
-                placeholder="350"
-              />
-              <span className="text-[10px] text-neutral-500 mt-0.5 block">
-                {data.measurements.waterTdsPpm < 500 ? 'Good for turf & shrubs' : 'High salinity - needs salt-hardy turf'}
-              </span>
-            </div>
-          </div>
-
-          {/* Heavy Machinery table */}
-          <div className="pt-2">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-medium text-neutral-800 flex items-center gap-1.5">
-                <Truck className="w-3.5 h-3.5 text-neutral-500" />
-                <span>Heavy Machinery Estimated</span>
-              </span>
-              <span className="text-xs font-semibold text-neutral-900 tabular-nums">
-                Est: {formatCurrency(totalMachineryCost, currency)}
-              </span>
-            </div>
-
-            <div className="space-y-1.5 max-h-[140px] overflow-y-auto">
-              {data.requiredMachinery.map((m, idx) => (
-                <div key={idx} className="flex items-center justify-between p-2 bg-neutral-50 rounded-lg text-xs border border-neutral-100">
-                  <div className="font-medium text-neutral-800">{m.name}</div>
-                  <div className="flex items-center gap-3">
-                    <span className="text-neutral-500 tabular-nums">
-                      {m.estimatedHours} hrs × {formatCurrency(m.hourlyRate, currency)}/hr = {formatCurrency(m.estimatedHours * m.hourlyRate, currency)}
-                    </span>
-                    <button
-                      onClick={() => removeMachinery(idx)}
-                      className="text-neutral-400 hover:text-rose-600 transition-colors"
-                      title="Remove"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="flex items-center gap-2 mt-2 pt-2 border-t border-neutral-100">
-              <input
-                type="text"
-                placeholder="Machine name (e.g. Mini Excavator)"
-                value={machName}
-                onChange={e => setMachName(e.target.value)}
-                className="flex-2 px-2.5 py-1.5 text-xs border border-neutral-300 rounded-lg"
-              />
-              <input
-                type="number"
-                placeholder="Hrs"
-                value={machHours}
-                onChange={e => setMachHours(Number(e.target.value))}
-                className="w-16 px-2 py-1.5 text-xs border border-neutral-300 rounded-lg tabular-nums"
-              />
-              <input
-                type="number"
-                placeholder="Rate"
-                value={machRate}
-                onChange={e => setMachRate(Number(e.target.value))}
-                className="w-20 px-2 py-1.5 text-xs border border-neutral-300 rounded-lg tabular-nums"
-              />
-              <button
-                type="button"
-                onClick={addMachinery}
-                className="px-2.5 py-1.5 text-xs font-semibold bg-neutral-100 hover:bg-neutral-200 text-neutral-800 rounded-lg"
-              >
-                Add
-              </button>
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-medium text-neutral-700 mb-1">Initial Required Materials Assessment</label>
-            <textarea
-              rows={2}
-              value={data.initialMaterialNotes}
-              onChange={e => setData({ ...data, initialMaterialNotes: e.target.value })}
-              className="w-full px-3 py-2 text-xs border border-neutral-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-700 resize-none"
-              placeholder="e.g. 2 tipper trucks red soil, 1 tipper river sand, 40 bags vermicompost, 120m drainage pipe..."
-            />
-          </div>
-        </div>
-      </div>
 
       {/* Row 4: Site Assessment Photos & Visual Evidence */}
       <div className="bg-white border border-neutral-200 rounded-xl p-5">
@@ -659,37 +443,111 @@ export const Step2SiteVisit: React.FC<Step2SiteVisitProps> = ({ project }) => {
 
         {/* Photos grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-5">
-          {data.photos.map(photo => (
-            <div key={photo.id} className="border border-neutral-200 rounded-lg overflow-hidden bg-neutral-50 flex flex-col">
-              {/* Photo representation box */}
-              <div
-                style={{ backgroundColor: photo.aspectColor || '#166534' }}
-                className="h-32 flex items-center justify-center text-white/90 p-4 relative"
-              >
-                <div className="text-center">
-                  <Camera className="w-6 h-6 mx-auto mb-1 opacity-80" />
-                  <span className="text-xs font-bold tracking-tight">{photo.title}</span>
-                </div>
-                <button
-                  onClick={() => removePhoto(photo.id)}
-                  className="absolute top-2 right-2 p-1 bg-black/40 hover:bg-black/70 text-white rounded transition-colors"
-                  title="Delete photo record"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-
-              <div className="p-3 text-xs flex-1 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between text-[11px] text-neutral-500 mb-1">
-                    <span className="font-semibold text-neutral-700">{photo.category}</span>
-                    <span>{photo.dateTaken}</span>
-                  </div>
-                  <p className="text-neutral-600 line-clamp-3">{photo.caption}</p>
-                </div>
-              </div>
+          {data.photos.length === 0 ? (
+            <div className="col-span-full p-6 text-center bg-neutral-50 rounded-xl border border-dashed border-neutral-200">
+              <Camera className="w-8 h-8 text-neutral-300 mx-auto mb-1.5" />
+              <p className="text-xs font-semibold text-neutral-600">No site assessment photos logged yet</p>
+              <p className="text-[11px] text-neutral-400 mt-0.5">Use the card below to capture visual site conditions and boundary evidence.</p>
             </div>
-          ))}
+          ) : (
+            data.photos.map(photo => {
+              const isEditing = editingPhotoId === photo.id;
+              if (isEditing) {
+                return (
+                  <div key={photo.id} className="border border-emerald-300 rounded-lg overflow-hidden bg-emerald-50/50 p-3 space-y-2">
+                    <div className="text-xs font-bold text-emerald-900 flex items-center justify-between">
+                      <span>Edit Photo Details</span>
+                      <button
+                        type="button"
+                        onClick={() => setEditingPhotoId(null)}
+                        className="text-neutral-400 hover:text-neutral-600"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                    <input
+                      type="text"
+                      value={editPhotoTitle}
+                      onChange={e => setEditPhotoTitle(e.target.value)}
+                      placeholder="Title"
+                      className="w-full px-2 py-1 text-xs bg-white border border-emerald-300 rounded"
+                    />
+                    <select
+                      value={editPhotoCat}
+                      onChange={e => setEditPhotoCat(e.target.value as any)}
+                      className="w-full px-2 py-1 text-xs bg-white border border-emerald-300 rounded"
+                    >
+                      <option value="Site Boundary">Site Boundary</option>
+                      <option value="Slope & Topography">Slope & Topography</option>
+                      <option value="Soil Condition">Soil Condition</option>
+                      <option value="Water Connection">Water Connection</option>
+                      <option value="Obstacles">Obstacles & Debris</option>
+                    </select>
+                    <textarea
+                      rows={2}
+                      value={editPhotoCaption}
+                      onChange={e => setEditPhotoCaption(e.target.value)}
+                      placeholder="Caption notes"
+                      className="w-full px-2 py-1 text-xs bg-white border border-emerald-300 rounded resize-none"
+                    />
+                    <div className="flex items-center justify-end gap-1.5 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => saveEditPhoto(photo.id)}
+                        className="px-2.5 py-1 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 rounded flex items-center gap-1"
+                      >
+                        <Check className="w-3 h-3" /> Save
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditingPhotoId(null)}
+                        className="px-2.5 py-1 text-xs font-medium text-neutral-600 bg-neutral-200 hover:bg-neutral-300 rounded flex items-center gap-1"
+                      >
+                        <X className="w-3 h-3" /> Cancel
+                      </button>
+                    </div>
+                  </div>
+                );
+              }
+
+              return (
+                <div key={photo.id} className="border border-neutral-200 rounded-lg overflow-hidden bg-neutral-50 flex flex-col group">
+                  {/* Photo representation box */}
+                  <div
+                    style={{ backgroundColor: photo.aspectColor || '#166534' }}
+                    className="h-32 flex items-center justify-center text-white/90 p-4 relative"
+                  >
+                    <div className="text-center">
+                      <Camera className="w-6 h-6 mx-auto mb-1 opacity-80" />
+                      <span className="text-xs font-bold tracking-tight">{photo.title}</span>
+                    </div>
+                    <div className="absolute top-2 right-2 flex items-center gap-1.5">
+                      <EditActionButton
+                        size="sm"
+                        onClick={() => startEditPhoto(photo)}
+                        title="Edit photo details"
+                      />
+                      <DeleteActionButton
+                        size="sm"
+                        onClick={() => removePhoto(photo.id)}
+                        title="Delete photo record"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="p-3 text-xs flex-1 flex flex-col justify-between">
+                    <div>
+                      <div className="flex items-center justify-between text-[11px] text-neutral-500 mb-1">
+                        <span className="font-semibold text-neutral-700">{photo.category}</span>
+                        <span>{photo.dateTaken}</span>
+                      </div>
+                      <p className="text-neutral-600 line-clamp-3">{photo.caption}</p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })
+          )}
 
           {/* Add photo card */}
           <div className="border border-dashed border-neutral-300 rounded-lg p-4 bg-neutral-50/50 flex flex-col justify-between space-y-3">
@@ -738,6 +596,38 @@ export const Step2SiteVisit: React.FC<Step2SiteVisitProps> = ({ project }) => {
               Add Photo Observation
             </button>
           </div>
+        </div>
+      </div>
+
+      {/* Bottom Save & Proceed Bar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-[#EAE5DC] mt-4">
+        <div className="flex items-center gap-2">
+          {isSavedNotice && (
+            <span className="text-xs text-[#185437] bg-[#E2F2E8] border border-[#CBE4D4] px-3 py-1.5 rounded-full flex items-center gap-1.5 font-bold animate-fade-in shadow-2xs">
+              <CheckCircle className="w-4 h-4 text-[#17593A]" />
+              <span>Step 2: Site assessment saved successfully!</span>
+            </span>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={handleSave}
+            className="flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold text-white bg-black hover:bg-[#1E1E1E] rounded-full shadow-xs transition-all cursor-pointer"
+          >
+            <Save className="w-3.5 h-3.5 text-[#A7E3BF]" />
+            <span>Save Assessment</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleNextStep}
+            className="flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold text-[#42307D] bg-[#EFEBFB] hover:bg-[#DFD8F7] border border-[#DFD8F7] rounded-full shadow-2xs transition-all cursor-pointer"
+          >
+            <span>Proceed to Step 3: Quotation & BoQ</span>
+            <ArrowRight className="w-3.5 h-3.5 text-[#42307D]" />
+          </button>
         </div>
       </div>
 

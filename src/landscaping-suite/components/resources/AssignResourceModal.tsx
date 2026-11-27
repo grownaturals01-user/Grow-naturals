@@ -2,8 +2,9 @@ import React, { useState, useMemo } from 'react';
 import { useProjects } from '../../context/ProjectContext';
 import { CompanyResource, ResourceAssignment } from '../../types/landscaping';
 import { formatCurrency } from '../../utils/calculations';
+import { AdaptiveModalShell } from '../common/AdaptiveModalShell';
+import { DELETE_PILL_BUTTON_BASE } from '../common/ActionIconButtons';
 import {
-  X,
   AlertTriangle,
   Calendar,
   Clock,
@@ -43,7 +44,7 @@ export const AssignResourceModal: React.FC<AssignResourceModalProps> = ({
   } = useProjects();
 
   const activeProjects = useMemo(
-    () => projects.filter(p => p.isConvertedToProject),
+    () => projects.filter(p => p.isConvertedToProject && p.recordType !== 'enquiry'),
     [projects]
   );
 
@@ -244,33 +245,23 @@ export const AssignResourceModal: React.FC<AssignResourceModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-5 overflow-y-auto">
-      <div className="bg-white rounded-2xl max-w-xl w-full shadow-2xl my-auto text-neutral-900 border border-neutral-200 overflow-hidden flex flex-col max-h-[92vh]">
-        {/* Header */}
-        <div className="bg-neutral-900 text-white px-5 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center text-white">
-              <User className="w-4 h-4" />
-            </div>
-            <div>
-              <h3 className="text-sm font-bold tracking-tight">
-                {existingAssignment ? 'Edit Member Assignment' : 'Assign Team Member to Project'}
-              </h3>
-              <p className="text-[11px] text-neutral-400">
-                Automatic schedule collision checking against all active jobs
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            className="p-1.5 text-neutral-400 hover:text-white rounded-lg transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-5 overflow-y-auto space-y-4 flex-1 text-xs">
+    <AdaptiveModalShell
+      isOpen={isOpen}
+      onClose={onClose}
+      title={existingAssignment ? 'Edit Member Assignment' : 'Assign Team Member'}
+      subtitle="Automatic schedule collision checking against all active jobs"
+      icon={<User className="w-5 h-5 text-[#143D2B]" />}
+      badge={
+        <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#FCF3E1] text-[#6B4E1B] border border-[#F3E5C8]">
+          {existingAssignment ? 'Update' : 'Schedule'}
+        </span>
+      }
+      defaultMode="popup"
+      popupWidth="max-w-3xl"
+      sidebarWidth="w-full sm:w-[680px] max-w-[95vw]"
+      bodyClassName="p-4 sm:p-6"
+    >
+      <form onSubmit={handleSubmit} className="space-y-4 text-xs">
           {errorMessage && (
             <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 flex items-start gap-2">
               <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
@@ -491,50 +482,48 @@ export const AssignResourceModal: React.FC<AssignResourceModalProps> = ({
           </div>
 
           {/* Footer Actions */}
-          <div className="pt-3 border-t border-neutral-200 flex items-center justify-between">
-            {existingAssignment ? (
-              <button
-                type="button"
-                onClick={handleDelete}
-                className="px-3 py-1.5 text-xs font-semibold text-rose-700 hover:text-rose-900 hover:bg-rose-50 rounded-xl transition-colors flex items-center gap-1.5"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-                <span>Remove</span>
-              </button>
-            ) : (
-              <div />
-            )}
-
+          <div className="pt-4 border-t border-[#EAE5DC] flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
             <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={onClose}
-                className="px-3.5 py-1.5 text-xs font-medium text-neutral-700 bg-neutral-100 hover:bg-neutral-200 rounded-xl transition-colors"
-              >
-                Cancel
-              </button>
-
-              <button
-                type="submit"
-                className={`px-4 py-1.5 text-xs font-bold rounded-xl transition-colors flex items-center gap-1.5 shadow-xs ${
-                  detectedConflicts.length > 0 && !allowConflictOverride
-                    ? 'bg-amber-600 hover:bg-amber-700 text-white'
-                    : 'bg-emerald-800 hover:bg-emerald-900 text-white'
-                }`}
-              >
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>
-                  {existingAssignment
-                    ? 'Update Assignment'
-                    : detectedConflicts.length > 0 && allowConflictOverride
-                    ? 'Confirm Double-Booking'
-                    : 'Confirm Assignment'}
-                </span>
-              </button>
+              {existingAssignment ? (
+                <button
+                  type="button"
+                  onClick={handleDelete}
+                  className={`px-4 py-2.5 text-xs ${DELETE_PILL_BUTTON_BASE}`}
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Remove Assignment</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="px-4 py-2.5 text-xs font-semibold text-[#5C6661] hover:text-[#1E2522] bg-white border border-[#EAE5DC] rounded-full cursor-pointer"
+                >
+                  Cancel
+                </button>
+              )}
             </div>
+
+            <button
+              type="submit"
+              className={`py-2.5 px-5 text-xs sm:text-sm font-bold rounded-full transition-all flex items-center justify-center gap-2 shadow-xs cursor-pointer active:scale-95 ${
+                detectedConflicts.length > 0 && !allowConflictOverride
+                  ? 'bg-[#FCF3E1] text-[#6B4E1B] border border-[#F3E5C8] hover:bg-[#F3E5C8]'
+                  : 'bg-black hover:bg-[#1E1E1E] text-white'
+              }`}
+            >
+              <CheckCircle2 className="w-4 h-4" />
+              <span>
+                {existingAssignment
+                  ? 'Update Assignment'
+                  : detectedConflicts.length > 0 && allowConflictOverride
+                  ? 'Confirm Double-Booking'
+                  : 'Confirm Assignment'}
+              </span>
+            </button>
           </div>
         </form>
-      </div>
-    </div>
+    </AdaptiveModalShell>
   );
 };
+

@@ -8,8 +8,8 @@ import { formatCurrency } from '../../utils/calculations';
 import { AssignResourceModal } from '../resources/AssignResourceModal';
 import { AddResourceModal } from '../resources/AddResourceModal';
 import { ConflictResolutionDrawer } from '../resources/ConflictResolutionDrawer';
+import { HeaderStyleDropdown } from '../common/HeaderStyleDropdown';
 import {
-  HardHat,
   Calendar,
   Clock,
   AlertTriangle,
@@ -26,7 +26,6 @@ import {
   Users,
   Info,
   CalendarDays,
-  UserCheck,
 } from 'lucide-react';
 
 interface ResourceAllocationViewProps {
@@ -61,7 +60,7 @@ export const ResourceAllocationView: React.FC<ResourceAllocationViewProps> = ({
 
   // Active converted projects
   const activeProjects = useMemo(
-    () => projects.filter(p => p.isConvertedToProject),
+    () => projects.filter(p => p.isConvertedToProject && p.recordType !== 'enquiry'),
     [projects]
   );
 
@@ -304,37 +303,47 @@ export const ResourceAllocationView: React.FC<ResourceAllocationViewProps> = ({
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+    <div className="w-full space-y-5">
       {/* 1. Header & Summary Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white rounded-[26px] border border-[#EAE5DC] p-5 sm:p-6 shadow-[0_2px_14px_rgba(0,0,0,0.02)] flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-xs font-semibold text-emerald-800 uppercase tracking-wider">
-            <Layers className="w-3.5 h-3.5 text-emerald-700" />
+          <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#17593A] bg-[#E9F4ED] border border-[#D3E9DB] px-2.5 py-1 rounded-full">
+            <Layers className="w-3.5 h-3.5 text-[#143D2B]" />
             <span>Team Member Allocation & Scheduling</span>
           </div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-neutral-900 tracking-tight mt-0.5">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-[#1E2522] tracking-tight mt-2">
             Team Member Allocation & Conflict Prevention
           </h1>
-          <p className="text-xs text-neutral-500 mt-1">
+          <p className="text-xs text-[#6B726E] mt-1">
             Assign site supervisors, landscape architects, irrigation leads, and specialist craftsmen across active projects with instant double-booking prevention.
           </p>
         </div>
 
         {/* Action Buttons */}
-        <div className="flex items-center gap-2.5 flex-wrap">
+        <div className="flex items-center gap-2 flex-wrap shrink-0">
           {multiTaskCollisionSummary.collisionDaysCount > 0 && (
             <button
               onClick={() => setShowConflictDrawer(true)}
-              className="flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 rounded-xl transition-all shadow-xs animate-pulse"
+              className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-[#7A5108] bg-[#FDF0CC] hover:bg-[#FAE5B0] border border-[#F3E5C8] rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0"
               title="Resolve multi-task double-booking conflicts"
             >
-              <AlertTriangle className="w-4 h-4 text-white" />
+              <AlertTriangle className="w-3.5 h-3.5 text-[#8C5B0A]" />
               <span>
-                Resolve {multiTaskCollisionSummary.collisionDaysCount} Multi-Task Conflict
+                Resolve {multiTaskCollisionSummary.collisionDaysCount} Conflict
                 {multiTaskCollisionSummary.collisionDaysCount > 1 ? 's' : ''}
               </span>
             </button>
           )}
+
+          {/* Add Team Member Button */}
+          <button
+            onClick={() => setShowAddResourceModal(true)}
+            className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-[#5E4B3C] bg-[#F7F3EC] hover:bg-[#EFE9DF] border border-[#E6DFD3] rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            title="Add new team member to company roster"
+          >
+            <User className="w-3.5 h-3.5 text-[#5E4B3C]" />
+            <span>+ Add Team Member</span>
+          </button>
 
           <button
             onClick={() => {
@@ -343,44 +352,34 @@ export const ResourceAllocationView: React.FC<ResourceAllocationViewProps> = ({
               setPrefilledResourceId(undefined);
               setShowAssignModal(true);
             }}
-            className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-emerald-800 hover:bg-emerald-900 rounded-xl transition-all shadow-2xs hover:scale-[1.01]"
+            className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-black hover:bg-[#1E1E1E] rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0"
             title="Create new member assignment"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Assign Member</span>
-          </button>
-
-          {/* Add Team Member Button */}
-          <button
-            onClick={() => setShowAddResourceModal(true)}
-            className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-neutral-700 bg-white hover:bg-neutral-50 border border-neutral-300 rounded-xl transition-colors shadow-2xs"
-            title="Add new team member to company roster"
-          >
-            <User className="w-3.5 h-3.5 text-neutral-500" />
-            <span>+ Add Team Member</span>
           </button>
         </div>
       </div>
 
       {/* 2. Validation Layer Alert Strip (When Multiple Tasks On Same Date Detected) */}
       {multiTaskCollisionSummary.collisionDaysCount > 0 ? (
-        <div className="bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+        <div className="bg-[#FCF3E1] border border-[#F3E5C8] rounded-[22px] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
           <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-xs">
+            <div className="w-8 h-8 rounded-xl bg-white/90 text-[#8C5B0A] flex items-center justify-center shrink-0">
               <AlertTriangle className="w-4 h-4" />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-extrabold text-amber-950 text-sm">
+                <span className="font-extrabold text-[#1E1A14] text-sm">
                   Multi-Task Assignment Alert: {multiTaskCollisionSummary.conflictedMembersCount} Team Member
                   {multiTaskCollisionSummary.conflictedMembersCount > 1 ? 's' : ''} Double-Booked On Same Date
                 </span>
-                <span className="bg-amber-200/90 text-amber-950 font-bold px-2 py-0.5 rounded text-[10px] border border-amber-300">
+                <span className="bg-white/80 text-[#7A5108] font-bold px-2.5 py-0.5 rounded-full text-[10px] border border-[#F3E5C8]">
                   {multiTaskCollisionSummary.collisionDaysCount} Conflicting Date Shifts
                 </span>
               </div>
-              <p className="text-amber-800 text-[11px] mt-0.5">
-                Validation layer identified overlapping site task responsibilities scheduled on identical dates. Hover over any flagged cell in the matrix below to inspect the collision details and reallocate tasks.
+              <p className="text-[#5E4A2C] text-[11px] mt-0.5">
+                Validation layer identified overlapping site task responsibilities scheduled on identical dates. Hover over any flagged cell in the matrix below to inspect collision details and reallocate tasks.
               </p>
             </div>
           </div>
@@ -388,7 +387,7 @@ export const ResourceAllocationView: React.FC<ResourceAllocationViewProps> = ({
           <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
             <button
               onClick={() => setShowConflictDrawer(true)}
-              className="px-3.5 py-1.5 text-xs font-bold text-white bg-amber-700 hover:bg-amber-800 rounded-xl shadow-xs transition-colors flex items-center gap-1.5"
+              className="px-4 py-2 text-xs font-bold text-white bg-black hover:bg-[#1E1E1E] rounded-full transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
             >
               <span>Review & 1-Click Resolve</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -396,164 +395,197 @@ export const ResourceAllocationView: React.FC<ResourceAllocationViewProps> = ({
           </div>
         </div>
       ) : (
-        <div className="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-3.5 px-4 shadow-2xs flex items-center justify-between text-xs text-emerald-900">
+        <div className="bg-[#E2F2E8] border border-[#CBE4D4] rounded-[20px] p-3.5 px-4 flex items-center justify-between text-xs text-[#164A31] flex-wrap gap-2">
           <div className="flex items-center gap-2.5">
-            <div className="w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center">
-              <CheckCircle2 className="w-3.5 h-3.5" />
+            <div className="w-7 h-7 rounded-xl bg-white/90 text-[#185437] flex items-center justify-center shrink-0">
+              <CheckCircle2 className="w-4 h-4" />
             </div>
             <div>
-              <span className="font-bold">Schedule Validation Passed:</span> All team members have single-task daily assignments across active job sites.
+              <span className="font-bold text-[#123825]">Schedule Validation Passed:</span> All team members have single-task daily assignments across active job sites.
             </div>
           </div>
-          <span className="font-mono text-[11px] font-semibold text-emerald-700">
+          <span className="font-mono text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/80 text-[#17593A] border border-[#CBE4D4] tabular-nums">
             {activeAssignmentsCount} Verified Single-Task Shifts
           </span>
         </div>
       )}
 
       {/* 3. KPI Roster & Deployment Snapshot Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-white border border-neutral-200/90 rounded-2xl p-3.5 shadow-2xs space-y-1">
-          <div className="flex items-center justify-between text-xs text-neutral-500 font-medium">
-            <span className="flex items-center gap-1.5">
-              <HardHat className="w-3.5 h-3.5 text-emerald-700" />
-              Team Members
-            </span>
-            <span className="text-[11px] font-semibold text-emerald-800">
-              {totalTeamMembers} on Roster
-            </span>
+      <div className="bg-white rounded-[26px] border border-[#EAE5DC] p-4 sm:p-5 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          {/* Card 1: Warm Butter Cream - Team Members */}
+          <div className="bg-[#FCF3E1] border border-[#F3E5C8] rounded-[20px] p-4 text-[#2A1E11] flex flex-col justify-between transition-colors">
+            <div className="w-8 h-8 rounded-xl bg-white/90 flex items-center justify-center shrink-0 mb-3">
+              <User className="w-4 h-4 text-[#6B4E1B]" strokeWidth={2} />
+            </div>
+            <div className="space-y-0.5 min-w-0">
+              <span className="text-xs font-semibold text-[#5E4A2C] block truncate">
+                Team Members
+              </span>
+              <div className="text-xl sm:text-[24px] font-extrabold text-[#1E1A14] tabular-nums tracking-tight leading-tight truncate">
+                {totalTeamMembers}
+              </div>
+              <div className="text-[11px] font-medium text-[#7A6647] truncate pt-0.5">
+                +{availableMembersOnSelectedDate.length} available on {selectedDateFormatted}
+              </div>
+            </div>
           </div>
-          <div className="text-xl font-extrabold text-neutral-900 font-mono">
-            {totalTeamMembers}
-          </div>
-          <div className="text-[11px] text-neutral-400">
-            {availableMembersOnSelectedDate.length} available on {selectedDateFormatted}
-          </div>
-        </div>
 
-        <div className="bg-white border border-neutral-200/90 rounded-2xl p-3.5 shadow-2xs space-y-1">
-          <div className="flex items-center justify-between text-xs text-neutral-500 font-medium">
-            <span className="flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-blue-700" />
-              Active Deployments
-            </span>
-            <span className="text-[11px] font-semibold text-blue-800">
-              {activeProjects.length} Projects
-            </span>
+          {/* Card 2: Soft Sky Blue - Active Deployments */}
+          <div className="bg-[#E9F2FC] border border-[#D6E6F9] rounded-[20px] p-4 text-[#0F2942] flex flex-col justify-between transition-colors">
+            <div className="w-8 h-8 rounded-xl bg-white/90 flex items-center justify-center shrink-0 mb-3">
+              <Clock className="w-4 h-4 text-[#1B4D7E]" strokeWidth={2} />
+            </div>
+            <div className="space-y-0.5 min-w-0">
+              <span className="text-xs font-semibold text-[#2E5072] block truncate">
+                Active Deployments
+              </span>
+              <div className="text-xl sm:text-[24px] font-extrabold text-[#102438] tabular-nums tracking-tight leading-tight truncate">
+                {activeAssignmentsCount}
+              </div>
+              <div className="text-[11px] font-medium text-[#46688A] truncate pt-0.5">
+                +{activeProjects.length} project sites committed
+              </div>
+            </div>
           </div>
-          <div className="text-xl font-extrabold text-neutral-900 font-mono">
-            {activeAssignmentsCount}
-          </div>
-          <div className="text-[11px] text-neutral-400">
-            Committed job site shifts
-          </div>
-        </div>
 
-        <div className="bg-white border border-neutral-200/90 rounded-2xl p-3.5 shadow-2xs space-y-1">
-          <div className="flex items-center justify-between text-xs text-neutral-500 font-medium">
-            <span className="flex items-center gap-1.5">
-              <DollarSign className="w-3.5 h-3.5 text-amber-700" />
-              Committed Wages
-            </span>
-            <span className="text-[11px] font-semibold text-amber-800">
-              Per Scheduled Day
-            </span>
+          {/* Card 3: Soft Lavender - Committed Wages */}
+          <div className="bg-[#EFEBFB] border border-[#DFD8F7] rounded-[20px] p-4 text-[#28184C] flex flex-col justify-between transition-colors">
+            <div className="w-8 h-8 rounded-xl bg-white/90 flex items-center justify-center shrink-0 mb-3">
+              <DollarSign className="w-4 h-4 text-[#42307D]" strokeWidth={2} />
+            </div>
+            <div className="space-y-0.5 min-w-0">
+              <span className="text-xs font-semibold text-[#4E3E78] block truncate">
+                Committed Wages
+              </span>
+              <div className="text-xl sm:text-[24px] font-extrabold text-[#1E143B] tabular-nums tracking-tight leading-tight truncate">
+                {formatCurrency(totalDailyCommittedCost, currency)}
+              </div>
+              <div className="text-[11px] font-medium text-[#6B5A96] truncate pt-0.5">
+                +daily crew wage commitments
+              </div>
+            </div>
           </div>
-          <div className="text-xl font-extrabold text-neutral-900 font-mono">
-            {formatCurrency(totalDailyCommittedCost, currency)}
-          </div>
-          <div className="text-[11px] text-neutral-400">
-            Direct team payroll commitment
-          </div>
-        </div>
 
-        <div className="bg-white border border-neutral-200/90 rounded-2xl p-3.5 shadow-2xs space-y-1">
-          <div className="flex items-center justify-between text-xs text-neutral-500 font-medium">
-            <span className="flex items-center gap-1.5">
-              <AlertTriangle className={`w-3.5 h-3.5 ${multiTaskCollisionSummary.collisionDaysCount > 0 ? 'text-amber-600' : 'text-emerald-600'}`} />
-              Validation Status
-            </span>
-            <span className={`text-[11px] font-semibold ${multiTaskCollisionSummary.collisionDaysCount > 0 ? 'text-amber-800' : 'text-emerald-800'}`}>
-              {multiTaskCollisionSummary.collisionDaysCount > 0 ? 'Multi-Task Alert' : 'Optimal'}
-            </span>
-          </div>
-          <div className={`text-xl font-extrabold font-mono ${multiTaskCollisionSummary.collisionDaysCount > 0 ? 'text-amber-600' : 'text-emerald-800'}`}>
-            {multiTaskCollisionSummary.collisionDaysCount > 0 ? `${multiTaskCollisionSummary.collisionDaysCount} Overlaps` : '100% Conflict-Free'}
-          </div>
-          <div className="text-[11px] text-neutral-400">
-            {multiTaskCollisionSummary.collisionDaysCount > 0 ? 'Assigned multiple tasks same date' : 'Zero multi-task overlaps'}
+          {/* Card 4: Soft Mint / Melon Peach - Validation Status */}
+          <div
+            className={`${
+              multiTaskCollisionSummary.collisionDaysCount > 0
+                ? 'bg-[#FCECE2] border border-[#F5D8C6] text-[#3D1D12]'
+                : 'bg-[#E2F2E8] border border-[#CBE4D4] text-[#164A31]'
+            } rounded-[20px] p-4 flex flex-col justify-between transition-colors`}
+          >
+            <div className="w-8 h-8 rounded-xl bg-white/90 flex items-center justify-center shrink-0 mb-3">
+              <AlertTriangle
+                className={`w-4 h-4 ${
+                  multiTaskCollisionSummary.collisionDaysCount > 0 ? 'text-[#7A3B1E]' : 'text-[#185437]'
+                }`}
+                strokeWidth={2}
+              />
+            </div>
+            <div className="space-y-0.5 min-w-0">
+              <span
+                className={`text-xs font-semibold block truncate ${
+                  multiTaskCollisionSummary.collisionDaysCount > 0 ? 'text-[#6E3E28]' : 'text-[#2A5C43]'
+                }`}
+              >
+                Validation Status
+              </span>
+              <div
+                className={`text-xl sm:text-[24px] font-extrabold tabular-nums tracking-tight leading-tight truncate ${
+                  multiTaskCollisionSummary.collisionDaysCount > 0 ? 'text-[#2B150C]' : 'text-[#123825]'
+                }`}
+              >
+                {multiTaskCollisionSummary.collisionDaysCount > 0
+                  ? `${multiTaskCollisionSummary.collisionDaysCount} Overlaps`
+                  : '100% Conflict-Free'}
+              </div>
+              <div
+                className={`text-[11px] font-medium truncate pt-0.5 ${
+                  multiTaskCollisionSummary.collisionDaysCount > 0 ? 'text-[#8A563E]' : 'text-[#3B6E54]'
+                }`}
+              >
+                +{multiTaskCollisionSummary.collisionDaysCount > 0 ? 'Multiple tasks same date' : 'Zero multi-task overlaps'}
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
       {/* 4. Filter & View Switcher Bar (Including Availability Toggle & Date Selector) */}
-      <div className="bg-white border border-neutral-200/90 rounded-2xl p-3.5 sm:p-4 shadow-2xs space-y-3 text-xs">
+      <div className="bg-white border border-[#EAE5DC] rounded-[24px] p-4 shadow-[0_2px_12px_rgba(0,0,0,0.02)] space-y-3 text-xs">
         {/* Row 1: Search, Category, Project, Conflict, View Mode */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 flex-wrap flex-1">
             {/* Search */}
             <div className="relative min-w-[200px] flex-1 max-w-xs">
-              <Search className="w-3.5 h-3.5 text-neutral-400 absolute left-2.5 top-2.5" />
+              <Search className="w-3.5 h-3.5 text-[#6B726E] absolute left-3 top-2.5" />
               <input
                 type="text"
                 placeholder="Search team member by name, role, or skill..."
                 value={searchTerm}
                 onChange={e => setSearchTerm(e.target.value)}
-                className="w-full pl-8 pr-2.5 py-1.5 bg-neutral-50 hover:bg-white focus:bg-white border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700/20 text-xs"
+                className="w-full pl-9 pr-3 py-1.5 bg-[#FAF8F4] hover:bg-white focus:bg-white border border-[#EAE5DC] rounded-full focus:outline-none focus:ring-2 focus:ring-[#143D2B]/15 text-xs text-[#1E2522] placeholder-[#6B726E]"
               />
             </div>
 
-            {/* Category Filter */}
-            <select
+            {/* Category Filter styled like Header */}
+            <HeaderStyleDropdown
+              label="Role"
+              icon={<Users className="w-3.5 h-3.5" />}
+              title="Filter by Role"
               value={filterCategory}
-              onChange={e => setFilterCategory(e.target.value)}
-              className="px-2.5 py-1.5 bg-neutral-50 border border-neutral-200 rounded-xl font-medium text-neutral-700 text-xs"
-            >
-              <option value="all">All Member Roles ({companyResources.length})</option>
-              {availableCategories.map(cat => (
-                <option key={cat} value={cat}>
-                  {cat}
-                </option>
-              ))}
-            </select>
+              onChange={val => setFilterCategory(val)}
+              options={[
+                { value: 'all', label: 'All Roles', badge: companyResources.length },
+                ...availableCategories.map(cat => ({
+                  value: cat,
+                  label: cat,
+                })),
+              ]}
+              size="sm"
+            />
 
-            {/* Project Filter */}
-            <select
+            {/* Project Filter styled like Header */}
+            <HeaderStyleDropdown
+              label="Project"
+              icon={<Layers className="w-3.5 h-3.5" />}
+              title="Filter by Project"
               value={filterProjectId}
-              onChange={e => setFilterProjectId(e.target.value)}
-              className="px-2.5 py-1.5 bg-neutral-50 border border-neutral-200 rounded-xl font-medium text-neutral-700 text-xs"
-            >
-              <option value="all">All Active Projects ({activeProjects.length})</option>
-              {activeProjects.map(p => (
-                <option key={p.id} value={p.id}>
-                  {p.code} · {p.title}
-                </option>
-              ))}
-            </select>
+              onChange={val => setFilterProjectId(val)}
+              options={[
+                { value: 'all', label: 'All Projects', badge: activeProjects.length },
+                ...activeProjects.map(p => ({
+                  value: p.id,
+                  label: `${p.code} · ${p.title}`,
+                })),
+              ]}
+              size="sm"
+            />
 
             {/* Collision Filter Toggle */}
             <button
               onClick={() => setFilterConflictOnly(!filterConflictOnly)}
-              className={`px-3 py-1.5 rounded-xl border flex items-center gap-1.5 font-semibold transition-colors ${
+              className={`px-3.5 py-1.5 rounded-full border flex items-center gap-1.5 font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 filterConflictOnly
-                  ? 'bg-amber-100 text-amber-950 border-amber-400 font-bold'
-                  : 'bg-neutral-50 text-neutral-600 border-neutral-200 hover:bg-neutral-100'
+                  ? 'bg-[#FDF0CC] text-[#7A5108] border-[#F3E5C8]'
+                  : 'bg-[#FAF8F4] text-[#4B524E] border-[#EAE5DC] hover:bg-[#F7F3EC]'
               }`}
             >
-              <AlertTriangle className={`w-3.5 h-3.5 ${filterConflictOnly ? 'text-amber-600' : 'text-neutral-400'}`} />
+              <AlertTriangle className={`w-3.5 h-3.5 ${filterConflictOnly ? 'text-[#8C5B0A]' : 'text-[#6B726E]'}`} />
               <span>Collisions Only ({multiTaskCollisionSummary.conflictedMembersCount})</span>
             </button>
           </div>
 
           {/* Right View Mode Selector */}
           <div className="flex items-center gap-2 self-start md:self-auto">
-            <div className="bg-neutral-100 p-0.5 rounded-xl flex items-center text-xs font-semibold">
+            <div className="bg-[#F7F3EC] p-1 rounded-full border border-[#EFE9DF] flex items-center text-xs font-bold gap-0.5">
               <button
                 onClick={() => setViewMode('matrix')}
-                className={`px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 ${
+                className={`px-3.5 py-1.5 rounded-full transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
                   viewMode === 'matrix'
-                    ? 'bg-white text-emerald-950 font-bold shadow-2xs'
-                    : 'text-neutral-600 hover:text-neutral-900'
+                    ? 'bg-black text-white shadow-2xs'
+                    : 'text-[#3B423D] hover:text-black hover:bg-white/60'
                 }`}
               >
                 <Calendar className="w-3.5 h-3.5" />
@@ -561,10 +593,10 @@ export const ResourceAllocationView: React.FC<ResourceAllocationViewProps> = ({
               </button>
               <button
                 onClick={() => setViewMode('roster')}
-                className={`px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 ${
+                className={`px-3.5 py-1.5 rounded-full transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
                   viewMode === 'roster'
-                    ? 'bg-white text-emerald-950 font-bold shadow-2xs'
-                    : 'text-neutral-600 hover:text-neutral-900'
+                    ? 'bg-black text-white shadow-2xs'
+                    : 'text-[#3B423D] hover:text-black hover:bg-white/60'
                 }`}
               >
                 <Users className="w-3.5 h-3.5" />
@@ -572,10 +604,10 @@ export const ResourceAllocationView: React.FC<ResourceAllocationViewProps> = ({
               </button>
               <button
                 onClick={() => setViewMode('agenda')}
-                className={`px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 ${
+                className={`px-3.5 py-1.5 rounded-full transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
                   viewMode === 'agenda'
-                    ? 'bg-white text-emerald-950 font-bold shadow-2xs'
-                    : 'text-neutral-600 hover:text-neutral-900'
+                    ? 'bg-black text-white shadow-2xs'
+                    : 'text-[#3B423D] hover:text-black hover:bg-white/60'
                 }`}
               >
                 <span>Shift Agenda</span>
@@ -587,38 +619,38 @@ export const ResourceAllocationView: React.FC<ResourceAllocationViewProps> = ({
         {/* =========================================================================
          * Row 2: TOGGLE: 'All Team Members' VS 'Available Members Only' FOR SELECTED DATE
          * ========================================================================= */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-neutral-150">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-[#F1EDE5]">
           {/* Segmented Availability Filter Toggle */}
           <div className="flex items-center gap-2.5 flex-wrap">
-            <span className="text-[11px] font-bold text-neutral-500 uppercase tracking-wider flex items-center gap-1">
-              <UserCheck className="w-3.5 h-3.5 text-neutral-600" />
+            <span className="text-[11px] font-bold text-[#6B726E] uppercase tracking-wider flex items-center gap-1">
+              <User className="w-3.5 h-3.5 text-[#4B524E]" />
               <span>Roster View:</span>
             </span>
 
-            <div className="bg-neutral-100 p-0.5 rounded-xl flex items-center text-xs font-semibold border border-neutral-200">
+            <div className="bg-[#F7F3EC] p-1 rounded-full border border-[#EFE9DF] flex items-center text-xs font-bold gap-0.5">
               <button
                 type="button"
                 onClick={() => setAvailabilityFilter('all')}
-                className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 ${
+                className={`px-3.5 py-1 rounded-full transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
                   availabilityFilter === 'all'
-                    ? 'bg-white text-neutral-950 font-bold shadow-2xs'
-                    : 'text-neutral-600 hover:text-neutral-900'
+                    ? 'bg-white text-[#1E2522] shadow-2xs border border-[#E6DFD3]'
+                    : 'text-[#4B524E] hover:text-black'
                 }`}
               >
-                <Users className="w-3.5 h-3.5 text-neutral-500" />
+                <Users className="w-3.5 h-3.5 text-[#6B726E]" />
                 <span>All Team Members ({companyResources.length})</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setAvailabilityFilter('available_only')}
-                className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 ${
+                className={`px-3.5 py-1 rounded-full transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
                   availabilityFilter === 'available_only'
-                    ? 'bg-emerald-800 text-white font-bold shadow-2xs'
-                    : 'text-neutral-600 hover:text-emerald-900'
+                    ? 'bg-black text-white shadow-2xs'
+                    : 'text-[#4B524E] hover:text-black'
                 }`}
               >
-                <CheckCircle2 className={`w-3.5 h-3.5 ${availabilityFilter === 'available_only' ? 'text-emerald-300' : 'text-emerald-700'}`} />
+                <CheckCircle2 className={`w-3.5 h-3.5 ${availabilityFilter === 'available_only' ? 'text-[#A7E3BF]' : 'text-[#17593A]'}`} />
                 <span>Available Members Only ({availableMembersOnSelectedDate.length})</span>
               </button>
             </div>
@@ -626,30 +658,29 @@ export const ResourceAllocationView: React.FC<ResourceAllocationViewProps> = ({
 
           {/* Selected Date Picker for Availability Calculation */}
           <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
-            <span className="text-[11px] font-semibold text-neutral-600">Selected Date:</span>
-            <div className="flex items-center gap-1.5 bg-neutral-50 hover:bg-white border border-neutral-300 focus-within:border-emerald-600 focus-within:ring-2 focus-within:ring-emerald-700/20 px-2.5 py-1 rounded-xl shadow-2xs transition-colors">
-              <CalendarDays className="w-3.5 h-3.5 text-emerald-800 shrink-0" />
+            <span className="text-[11px] font-semibold text-[#6B726E]">Selected Date:</span>
+            <div className="flex items-center gap-1.5 bg-[#FAF8F4] hover:bg-white border border-[#EAE5DC] focus-within:border-[#143D2B] px-3 py-1.5 rounded-full transition-colors">
+              <CalendarDays className="w-3.5 h-3.5 text-[#143D2B] shrink-0" />
               <input
                 type="date"
                 value={selectedFilterDate}
                 onChange={e => {
                   setSelectedFilterDate(e.target.value);
-                  // If picked date is outside timeline window, smoothly adjust baseDate
                   const picked = new Date(`${e.target.value}T00:00:00`);
                   if (!isNaN(picked.getTime())) {
                     setBaseDate(picked);
                   }
                 }}
-                className="bg-transparent text-xs font-mono font-bold text-neutral-900 focus:outline-none cursor-pointer"
+                className="bg-transparent text-xs font-mono font-bold text-[#1E2522] focus:outline-none cursor-pointer"
                 title="Select date to check team availability"
               />
-              <span className="text-[11px] text-emerald-900 font-semibold pl-1.5 border-l border-neutral-200">
+              <span className="text-[11px] text-[#17593A] font-semibold pl-1.5 border-l border-[#EAE5DC]">
                 {selectedDateFormatted}
               </span>
             </div>
 
             {/* Quick availability status badge */}
-            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200">
+            <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#E9F4ED] text-[#17593A] border border-[#D3E9DB] tabular-nums">
               {availableMembersOnSelectedDate.length} Idle / {bookedMembersOnSelectedDate.length} Booked
             </span>
           </div>
@@ -658,9 +689,9 @@ export const ResourceAllocationView: React.FC<ResourceAllocationViewProps> = ({
 
       {/* Active Filter Notice Strip When 'Available Members Only' is Active */}
       {availabilityFilter === 'available_only' && (
-        <div className="bg-emerald-50/90 border border-emerald-300 rounded-xl px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-emerald-950 shadow-2xs">
+        <div className="bg-[#E9F4ED] border border-[#D3E9DB] rounded-[18px] px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#143D2B]">
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-[#17593A] shrink-0" />
             <span>
               Showing <strong>{filteredResources.length} available team members</strong> with zero shift commitments on <strong>{selectedDateFormatted}</strong> ({selectedFilterDate}).
             </span>
@@ -674,7 +705,7 @@ export const ResourceAllocationView: React.FC<ResourceAllocationViewProps> = ({
                 setPrefilledResourceId(filteredResources[0]?.id);
                 setShowAssignModal(true);
               }}
-              className="text-xs font-bold text-white bg-emerald-800 hover:bg-emerald-900 px-2.5 py-1 rounded-lg transition-colors flex items-center gap-1 shadow-2xs"
+              className="text-xs font-bold text-white bg-black hover:bg-[#1E1E1E] px-3 py-1 rounded-full transition-colors flex items-center gap-1 cursor-pointer"
             >
               <Plus className="w-3 h-3" />
               <span>Assign on {selectedDateFormatted}</span>
@@ -682,7 +713,7 @@ export const ResourceAllocationView: React.FC<ResourceAllocationViewProps> = ({
             <button
               type="button"
               onClick={() => setAvailabilityFilter('all')}
-              className="text-xs font-semibold text-emerald-800 hover:underline px-1"
+              className="text-xs font-bold text-[#17593A] hover:underline px-1 cursor-pointer"
             >
               Reset to All Members
             </button>
@@ -694,58 +725,58 @@ export const ResourceAllocationView: React.FC<ResourceAllocationViewProps> = ({
        * VIEW 1: INTERACTIVE TIMELINE MATRIX GRID (Main View)
        * ========================================================================= */}
       {viewMode === 'matrix' && (
-        <div className="bg-white border border-neutral-200/90 rounded-2xl shadow-2xs overflow-hidden flex flex-col">
+        <div className="bg-white border border-[#EAE5DC] rounded-[26px] shadow-[0_2px_12px_rgba(0,0,0,0.02)] overflow-hidden flex flex-col">
           {/* Timeline Range & Navigation Strip */}
-          <div className="bg-neutral-50/90 px-4 py-2.5 border-b border-neutral-200 flex items-center justify-between flex-wrap gap-2 text-xs">
+          <div className="bg-[#FAF8F4] px-5 py-3 border-b border-[#EAE5DC] flex items-center justify-between flex-wrap gap-2 text-xs">
             <div className="flex items-center gap-2">
-              <span className="font-bold text-neutral-800">Schedule Window:</span>
-              <span className="font-mono text-emerald-900 font-semibold bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
+              <span className="font-bold text-[#1E2522]">Schedule Window:</span>
+              <span className="font-mono text-[#17593A] font-bold bg-[#E9F4ED] border border-[#D3E9DB] px-2.5 py-0.5 rounded-full">
                 {dateColumns[0]?.formatted} — {dateColumns[dateColumns.length - 1]?.formatted}
               </span>
-              <span className="text-neutral-400">
+              <span className="text-[#6B726E]">
                 ({filteredResources.length} {availabilityFilter === 'available_only' ? 'available' : 'total'} team members)
               </span>
             </div>
 
             <div className="flex items-center gap-2">
               {/* Range Toggle */}
-              <div className="bg-neutral-200/70 p-0.5 rounded-lg flex items-center text-[10px] font-semibold">
+              <div className="bg-[#F7F3EC] border border-[#EFE9DF] p-0.5 rounded-full flex items-center text-[11px] font-bold">
                 <button
                   onClick={() => setMatrixRangeDays(7)}
-                  className={`px-2 py-0.5 rounded ${
-                    matrixRangeDays === 7 ? 'bg-white text-neutral-900 font-bold shadow-2xs' : 'text-neutral-500'
+                  className={`px-2.5 py-0.5 rounded-full transition-colors cursor-pointer ${
+                    matrixRangeDays === 7 ? 'bg-black text-white' : 'text-[#4B524E] hover:text-black'
                   }`}
                 >
                   7 Days
                 </button>
                 <button
                   onClick={() => setMatrixRangeDays(14)}
-                  className={`px-2 py-0.5 rounded ${
-                    matrixRangeDays === 14 ? 'bg-white text-neutral-900 font-bold shadow-2xs' : 'text-neutral-500'
+                  className={`px-2.5 py-0.5 rounded-full transition-colors cursor-pointer ${
+                    matrixRangeDays === 14 ? 'bg-black text-white' : 'text-[#4B524E] hover:text-black'
                   }`}
                 >
                   14 Days
                 </button>
               </div>
 
-              <div className="h-4 w-px bg-neutral-300" />
+              <div className="h-4 w-px bg-[#EAE5DC]" />
 
               <button
                 onClick={handlePrevDates}
-                className="p-1 hover:bg-neutral-200 rounded text-neutral-600 transition-colors"
+                className="p-1.5 hover:bg-[#F7F3EC] rounded-full text-[#4B524E] transition-colors cursor-pointer"
                 title="Previous dates"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
               <button
                 onClick={handleGoToToday}
-                className="px-2 py-0.5 text-[11px] font-semibold bg-white border border-neutral-300 hover:bg-neutral-100 rounded text-neutral-700 transition-colors"
+                className="px-3 py-1 text-[11px] font-bold bg-[#F7F3EC] border border-[#E6DFD3] hover:bg-[#EFE9DF] rounded-full text-[#5E4B3C] transition-colors cursor-pointer"
               >
                 Today
               </button>
               <button
                 onClick={handleNextDates}
-                className="p-1 hover:bg-neutral-200 rounded text-neutral-600 transition-colors"
+                className="p-1.5 hover:bg-[#F7F3EC] rounded-full text-[#4B524E] transition-colors cursor-pointer"
                 title="Next dates"
               >
                 <ChevronRight className="w-4 h-4" />
@@ -754,12 +785,12 @@ export const ResourceAllocationView: React.FC<ResourceAllocationViewProps> = ({
           </div>
 
           {/* Matrix Scrollable Container */}
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto no-scrollbar">
             <table className="w-full border-collapse text-left text-xs min-w-[850px]">
               {/* Table Column Headers with Clickable Date Selection */}
               <thead>
-                <tr className="bg-neutral-100/80 border-b border-neutral-200 text-neutral-700">
-                  <th className="py-2.5 px-4 font-bold w-64 sticky left-0 bg-neutral-100 z-20 border-r border-neutral-200">
+                <tr className="bg-[#FAF8F4] border-b border-[#EAE5DC] text-[#4B524E]">
+                  <th className="py-3 px-4 font-bold w-64 sticky left-0 bg-[#FAF8F4] z-20 border-r border-[#EAE5DC]">
                     Team Member & Role
                   </th>
                   {dateColumns.map(col => {
@@ -769,24 +800,24 @@ export const ResourceAllocationView: React.FC<ResourceAllocationViewProps> = ({
                       <th
                         key={col.dateStr}
                         onClick={() => setSelectedFilterDate(col.dateStr)}
-                        className={`py-2 px-2.5 text-center font-semibold border-r border-neutral-200 last:border-r-0 cursor-pointer transition-colors group select-none ${
+                        className={`py-2.5 px-2.5 text-center font-semibold border-r border-[#EAE5DC] last:border-r-0 cursor-pointer transition-colors group select-none ${
                           isSelected
-                            ? 'bg-emerald-100/90 text-emerald-950 font-bold ring-2 ring-emerald-700 ring-inset'
+                            ? 'bg-[#E9F4ED] text-[#143D2B] font-extrabold ring-2 ring-[#143D2B] ring-inset'
                             : col.isToday
-                            ? 'bg-emerald-50 text-emerald-950 font-bold hover:bg-emerald-100/50'
-                            : 'hover:bg-neutral-200/60'
+                            ? 'bg-[#F7F3EC] text-[#143D2B] font-bold hover:bg-[#EFE9DF]'
+                            : 'hover:bg-[#F7F3EC]'
                         }`}
                         title={`Click to filter availability for ${col.formatted}`}
                       >
                         <div className="flex items-center justify-center gap-1">
-                          <span className="text-[10px] text-neutral-500 uppercase tracking-wider">{col.dayName}</span>
+                          <span className="text-[10px] text-[#6B726E] uppercase tracking-wider">{col.dayName}</span>
                           {isSelected && (
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-700 inline-block" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#143D2B] inline-block" />
                           )}
                         </div>
-                        <div className="font-mono text-xs">{col.formatted}</div>
+                        <div className="font-mono text-xs tabular-nums">{col.formatted}</div>
                         {isSelected && (
-                          <div className="text-[9px] font-bold text-emerald-800 tracking-tight mt-0.5">
+                          <div className="text-[9px] font-bold text-[#17593A] tracking-tight mt-0.5">
                             Filter Date
                           </div>
                         )}
@@ -799,23 +830,23 @@ export const ResourceAllocationView: React.FC<ResourceAllocationViewProps> = ({
               <tbody>
                 {filteredResources.length === 0 ? (
                   <tr>
-                    <td colSpan={dateColumns.length + 1} className="py-12 text-center text-neutral-500">
+                    <td colSpan={dateColumns.length + 1} className="py-12 text-center text-[#6B726E]">
                       <div className="flex flex-col items-center justify-center gap-2">
-                        <Users className="w-8 h-8 text-neutral-300" />
-                        <p className="text-sm font-semibold text-neutral-800">
+                        <Users className="w-8 h-8 text-[#D6CFC3]" />
+                        <p className="text-sm font-bold text-[#1E2522]">
                           {availabilityFilter === 'available_only'
                             ? `No team members are available on ${selectedDateFormatted}.`
                             : 'No team members match the selected filter.'}
                         </p>
                         {availabilityFilter === 'available_only' && (
-                          <p className="text-xs text-neutral-500 max-w-sm mx-auto">
+                          <p className="text-xs text-[#6B726E] max-w-sm mx-auto">
                             All {companyResources.length} roster members have assigned shifts on this date.
                           </p>
                         )}
                         <button
                           type="button"
                           onClick={() => setAvailabilityFilter('all')}
-                          className="mt-1 text-xs font-semibold text-emerald-800 hover:underline"
+                          className="mt-1 text-xs font-bold text-[#143D2B] hover:underline cursor-pointer"
                         >
                           View all team members instead
                         </button>
@@ -829,39 +860,37 @@ export const ResourceAllocationView: React.FC<ResourceAllocationViewProps> = ({
                       return tasks.length > 1;
                     });
 
-                    const isAvailableOnSelected = isMemberAvailableOnDate(res.id, selectedFilterDate);
-
                     return (
                       <tr
                         key={res.id}
-                        className={`border-b border-neutral-200 transition-colors ${
-                          hasAnyCollision ? 'bg-amber-50/20 hover:bg-amber-50/40' : 'hover:bg-neutral-50/50'
+                        className={`border-b border-[#F1EDE5] transition-colors ${
+                          hasAnyCollision ? 'bg-[#FCF3E1]/40 hover:bg-[#FCF3E1]/70' : 'hover:bg-[#FAF8F4]'
                         }`}
                       >
                         {/* Member Info Cell (Sticky Left) */}
-                        <td className="py-2.5 px-4 sticky left-0 bg-white z-10 border-r border-neutral-200 shadow-[2px_0_4px_rgba(0,0,0,0.02)]">
+                        <td className="py-3 px-4 sticky left-0 bg-white z-10 border-r border-[#EAE5DC]">
                           <div className="flex items-center justify-between gap-2">
                             <div className="min-w-0">
                               <div className="flex items-center gap-1.5 flex-wrap">
-                                <span className="font-bold text-neutral-900 truncate">{res.name}</span>
+                                <span className="font-bold text-[#1E2522] truncate">{res.name}</span>
                                 {hasAnyCollision && (
                                   <span
-                                    className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded text-[9px] font-bold bg-amber-100 text-amber-900 border border-amber-300"
+                                    className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#FDF0CC] text-[#7A5108] border border-[#F3E5C8]"
                                     title={`Validation Warning: ${res.name} is assigned to multiple project tasks on the same date.`}
                                   >
-                                    <AlertTriangle className="w-2.5 h-2.5 text-amber-600 shrink-0" />
+                                    <AlertTriangle className="w-2.5 h-2.5 text-[#8C5B0A] shrink-0" />
                                     <span>Double-Booked</span>
                                   </span>
                                 )}
                                 {availabilityFilter === 'available_only' && (
-                                  <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded text-[9px] font-semibold bg-emerald-100 text-emerald-900 border border-emerald-300">
-                                    <CheckCircle2 className="w-2.5 h-2.5 text-emerald-700 shrink-0" />
+                                  <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#E9F4ED] text-[#17593A] border border-[#D3E9DB]">
+                                    <CheckCircle2 className="w-2.5 h-2.5 text-[#17593A] shrink-0" />
                                     <span>Free on {selectedDateFormatted.split(',')[0]}</span>
                                   </span>
                                 )}
                               </div>
-                              <div className="text-[11px] text-neutral-500 truncate">{res.roleOrModel}</div>
-                              <div className="text-[10px] text-neutral-400 font-mono">
+                              <div className="text-[11px] text-[#6B726E] truncate">{res.roleOrModel}</div>
+                              <div className="text-[10px] text-[#6B726E] font-mono tabular-nums">
                                 {formatCurrency(res.dailyRate, currency)}/day · {res.category}
                               </div>
                             </div>
@@ -870,19 +899,16 @@ export const ResourceAllocationView: React.FC<ResourceAllocationViewProps> = ({
 
                         {/* Date Day Cells */}
                         {dateColumns.map(col => {
-                          // All tasks for this member on this date regardless of project filter
                           const allTasksForMemberOnDate =
                             multiTaskValidationMap.get(`${res.id}_${col.dateStr}`) || [];
                           const hasMultiTaskCollision = allTasksForMemberOnDate.length > 1;
 
-                          // Visible assignments (considering project filter)
                           const visibleAssignments = allTasksForMemberOnDate.filter(
                             asg => filterProjectId === 'all' || asg.projectId === filterProjectId
                           );
 
                           const isFilterDateColumn = col.dateStr === selectedFilterDate;
 
-                          // Tooltip content for native title fallback
                           const collisionTooltipText = hasMultiTaskCollision
                             ? `⚠️ MULTI-TASK VALIDATION WARNING: ${res.name} has ${allTasksForMemberOnDate.length} tasks scheduled on ${col.dateStr}:\n${allTasksForMemberOnDate.map((t, i) => `${i + 1}. [${t.projectCode}] ${t.projectTitle}: ${t.taskRole} (${t.shift})`).join('\n')}`
                             : '';
@@ -891,39 +917,35 @@ export const ResourceAllocationView: React.FC<ResourceAllocationViewProps> = ({
                             <td
                               key={col.dateStr}
                               onClick={() => handleCellClick(res, col.dateStr)}
-                              className={`p-1.5 border-r border-neutral-200 last:border-r-0 align-top transition-colors cursor-pointer group hover:bg-neutral-100/60 min-w-[125px] relative ${
+                              className={`p-1.5 border-r border-[#F1EDE5] last:border-r-0 align-top transition-colors cursor-pointer group hover:bg-[#F7F3EC] min-w-[125px] relative ${
                                 isFilterDateColumn
-                                  ? 'bg-emerald-50/40 ring-1 ring-emerald-500/30 ring-inset'
+                                  ? 'bg-[#E9F4ED]/50 ring-1 ring-[#143D2B]/25 ring-inset'
                                   : col.isToday
-                                  ? 'bg-emerald-50/30'
+                                  ? 'bg-[#FAF8F4]'
                                   : ''
                               } ${
                                 hasMultiTaskCollision
-                                  ? 'bg-amber-50/70 border-l-2 border-l-amber-500'
+                                  ? 'bg-[#FCF3E1]/70 border-l-2 border-l-[#D97706]'
                                   : ''
                               }`}
                               title={collisionTooltipText || `Click to schedule on ${col.formatted}`}
                             >
-                              {/* -----------------------------------------------------------------
-                               * MULTI-TASK VALIDATION ALERT BADGE & RICH TOOLTIP
-                               * ----------------------------------------------------------------- */}
                               {hasMultiTaskCollision && (
                                 <div className="relative group/val-tooltip mb-1.5">
-                                  {/* Warning Badge Pill with Warning Icon */}
                                   <div
-                                    className="flex items-center justify-between gap-1 px-1.5 py-0.5 rounded-md bg-amber-200/90 text-amber-950 font-bold border border-amber-400/80 shadow-2xs hover:bg-amber-300 transition-colors"
+                                    className="flex items-center justify-between gap-1 px-2 py-0.5 rounded-full bg-[#FDF0CC] text-[#7A5108] font-bold border border-[#F3E5C8] hover:bg-[#FAE5B0] transition-colors"
                                     onClick={e => {
                                       e.stopPropagation();
                                       setShowConflictDrawer(true);
                                     }}
                                   >
                                     <div className="flex items-center gap-1 min-w-0">
-                                      <AlertTriangle className="w-3 h-3 text-amber-700 shrink-0 animate-bounce" />
+                                      <AlertTriangle className="w-3 h-3 text-[#8C5B0A] shrink-0" />
                                       <span className="truncate text-[10px] tracking-tight">
                                         Multi-Task Alert
                                       </span>
                                     </div>
-                                    <span className="px-1 py-0.2 rounded bg-amber-900 text-white text-[9px] font-mono shrink-0">
+                                    <span className="px-1.5 py-0.2 rounded-full bg-[#7A5108] text-white text-[9px] font-mono shrink-0">
                                       {allTasksForMemberOnDate.length} Tasks
                                     </span>
                                   </div>
@@ -1008,10 +1030,10 @@ export const ResourceAllocationView: React.FC<ResourceAllocationViewProps> = ({
                                       <div
                                         key={asg.id}
                                         onClick={e => handleEditAssignment(asg, e)}
-                                        className={`p-1.5 rounded-lg border text-[11px] transition-all hover:scale-[1.02] ${
+                                        className={`p-2 rounded-xl border text-[11px] transition-colors ${
                                           hasMultiTaskCollision
-                                            ? 'bg-amber-100/95 border-amber-300 text-amber-950 font-semibold shadow-xs'
-                                            : 'bg-emerald-50 border-emerald-200 text-emerald-950 shadow-2xs'
+                                            ? 'bg-[#FCF3E1] border-[#F3E5C8] text-[#7A5108] font-semibold'
+                                            : 'bg-[#E9F4ED] border-[#D3E9DB] text-[#143D2B]'
                                         }`}
                                         title={
                                           hasMultiTaskCollision
@@ -1020,20 +1042,20 @@ export const ResourceAllocationView: React.FC<ResourceAllocationViewProps> = ({
                                         }
                                       >
                                         <div className="flex items-center justify-between gap-1">
-                                          <span className="font-bold truncate text-[10px] text-neutral-900">
+                                          <span className="font-bold truncate text-[10px] text-[#143D2B]">
                                             {asg.projectCode}
                                           </span>
                                           {hasMultiTaskCollision && (
                                             <span title={`Multi-task collision: ${allTasksForMemberOnDate.length} tasks on ${col.dateStr}`}>
-                                              <AlertTriangle className="w-3 h-3 text-amber-600 shrink-0" />
+                                              <AlertTriangle className="w-3 h-3 text-[#8C5B0A] shrink-0" />
                                             </span>
                                           )}
                                         </div>
-                                        <div className="truncate text-[10px] text-neutral-700 font-medium">
+                                        <div className="truncate text-[10px] text-[#3B423D] font-medium">
                                           {asg.taskRole}
                                         </div>
                                         {asg.shift !== 'Full Day' && (
-                                          <div className="text-[9px] text-neutral-500 italic mt-0.5">
+                                          <div className="text-[9px] text-[#6B726E] italic mt-0.5">
                                             {asg.shift.split(' ')[0]}
                                           </div>
                                         )}
@@ -1043,7 +1065,7 @@ export const ResourceAllocationView: React.FC<ResourceAllocationViewProps> = ({
                                 </div>
                               ) : (
                                 <div className="h-10 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                                  <span className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold">
+                                  <span className="w-6 h-6 rounded-full bg-[#DDF0E4] text-[#164A31] flex items-center justify-center text-xs font-bold">
                                     +
                                   </span>
                                 </div>
@@ -1067,9 +1089,9 @@ export const ResourceAllocationView: React.FC<ResourceAllocationViewProps> = ({
       {viewMode === 'roster' && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filteredResources.length === 0 ? (
-            <div className="col-span-full p-12 bg-white rounded-2xl border border-neutral-200 text-center text-neutral-500">
-              <Users className="w-8 h-8 text-neutral-300 mx-auto mb-2" />
-              <p className="font-bold text-neutral-800">
+            <div className="col-span-full p-12 bg-white rounded-[26px] border border-[#EAE5DC] text-center text-[#6B726E]">
+              <Users className="w-8 h-8 text-[#D6CFC3] mx-auto mb-2" />
+              <p className="font-bold text-[#1E2522]">
                 {availabilityFilter === 'available_only'
                   ? `No team members are available on ${selectedDateFormatted}.`
                   : 'No team members match the search filters.'}
@@ -1077,7 +1099,7 @@ export const ResourceAllocationView: React.FC<ResourceAllocationViewProps> = ({
               <button
                 type="button"
                 onClick={() => setAvailabilityFilter('all')}
-                className="mt-2 text-xs font-semibold text-emerald-800 hover:underline"
+                className="mt-2 text-xs font-bold text-[#143D2B] hover:underline cursor-pointer"
               >
                 Reset availability filter to view all roster members
               </button>
@@ -1087,7 +1109,6 @@ export const ResourceAllocationView: React.FC<ResourceAllocationViewProps> = ({
               const activeBookings = resourceAssignments.filter(a => a.resourceId === res.id);
               const isFreeOnSelectedDate = isMemberAvailableOnDate(res.id, selectedFilterDate);
 
-              // Check if this member has any date with multiple tasks
               const conflictedDatesForMember = dateColumns
                 .filter(col => {
                   const tasks = multiTaskValidationMap.get(`${res.id}_${col.dateStr}`) || [];
@@ -1100,47 +1121,47 @@ export const ResourceAllocationView: React.FC<ResourceAllocationViewProps> = ({
               return (
                 <div
                   key={res.id}
-                  className={`bg-white border rounded-2xl p-4 shadow-2xs hover:shadow-xs transition-all flex flex-col justify-between space-y-3 ${
+                  className={`bg-white border rounded-[24px] p-5 shadow-[0_2px_12px_rgba(0,0,0,0.02)] transition-all flex flex-col justify-between space-y-3 ${
                     hasCollisions
-                      ? 'border-amber-300 ring-1 ring-amber-300/60'
+                      ? 'border-[#F3E5C8] ring-1 ring-[#F3E5C8]'
                       : isFreeOnSelectedDate && availabilityFilter === 'available_only'
-                      ? 'border-emerald-300 ring-1 ring-emerald-300/60'
-                      : 'border-neutral-200/90'
+                      ? 'border-[#CBE4D4] ring-1 ring-[#CBE4D4]'
+                      : 'border-[#EAE5DC]'
                   }`}
                 >
-                  <div className="space-y-2">
+                  <div className="space-y-2.5">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-700">
+                      <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#F7F3EC] text-[#5E4B3C] border border-[#EFE9DF]">
                         {res.category}
                       </span>
-                      <span className="text-xs font-mono font-bold text-emerald-800">
+                      <span className="text-xs font-mono font-bold text-[#17593A] tabular-nums">
                         {formatCurrency(res.dailyRate, currency)}/day
                       </span>
                     </div>
 
                     <div>
-                      <h3 className="font-bold text-neutral-900 text-sm flex items-center gap-1.5 flex-wrap">
-                        <HardHat className="w-4 h-4 text-emerald-700 shrink-0" />
+                      <h3 className="font-bold text-[#1E2522] text-sm flex items-center gap-1.5 flex-wrap">
+                        <User className="w-4 h-4 text-[#143D2B] shrink-0" />
                         <span>{res.name}</span>
                         {hasCollisions && (
                           <span
-                            className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300"
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FDF0CC] text-[#7A5108] border border-[#F3E5C8]"
                             title={`Assigned to multiple project tasks on: ${conflictedDatesForMember.join(', ')}`}
                           >
-                            <AlertTriangle className="w-3 h-3 text-amber-600" />
+                            <AlertTriangle className="w-3 h-3 text-[#8C5B0A]" />
                             <span>Multi-Task Alert</span>
                           </span>
                         )}
                         {isFreeOnSelectedDate && (
-                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-100 text-emerald-900 border border-emerald-300">
-                            <CheckCircle2 className="w-3 h-3 text-emerald-700" />
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E9F4ED] text-[#17593A] border border-[#D3E9DB]">
+                            <CheckCircle2 className="w-3 h-3 text-[#17593A]" />
                             <span>Free on {selectedDateFormatted}</span>
                           </span>
                         )}
                       </h3>
-                      <div className="text-xs text-neutral-500 mt-0.5">{res.roleOrModel}</div>
+                      <div className="text-xs text-[#6B726E] mt-0.5">{res.roleOrModel}</div>
                       {res.phoneOrPlate && (
-                        <div className="text-[11px] text-neutral-400 font-mono mt-0.5">
+                        <div className="text-[11px] text-[#6B726E] font-mono mt-0.5">
                           Tel: {res.phoneOrPlate}
                         </div>
                       )}
@@ -1149,7 +1170,7 @@ export const ResourceAllocationView: React.FC<ResourceAllocationViewProps> = ({
                     {res.specsOrSkills && res.specsOrSkills.length > 0 && (
                       <div className="flex items-center gap-1 flex-wrap pt-1">
                         {res.specsOrSkills.map((spec, i) => (
-                          <span key={i} className="text-[10px] bg-neutral-100 text-neutral-600 px-2 py-0.5 rounded">
+                          <span key={i} className="text-[10px] bg-[#FAF8F4] border border-[#EAE5DC] text-[#4B524E] px-2 py-0.5 rounded-full font-medium">
                             {spec}
                           </span>
                         ))}
@@ -1157,16 +1178,16 @@ export const ResourceAllocationView: React.FC<ResourceAllocationViewProps> = ({
                     )}
 
                     {/* Active Bookings Summary */}
-                    <div className="pt-2 border-t border-neutral-100 space-y-1">
-                      <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider block">
+                    <div className="pt-2.5 border-t border-[#F1EDE5] space-y-1.5">
+                      <span className="text-[10px] font-bold text-[#6B726E] uppercase tracking-wider block">
                         Scheduled Bookings ({activeBookings.length}):
                       </span>
                       {activeBookings.length === 0 ? (
-                        <span className="text-[11px] text-emerald-700 font-medium">
+                        <span className="text-[11px] text-[#17593A] font-semibold">
                           ✓ Idle / 100% Available for project assignment
                         </span>
                       ) : (
-                        <div className="space-y-1">
+                        <div className="space-y-1.5">
                           {activeBookings.slice(0, 3).map(b => {
                             const hasOverlap = getDatesInRange(b.startDate, b.endDate).some(d => {
                               const tasks = multiTaskValidationMap.get(`${b.resourceId}_${d}`) || [];
@@ -1176,10 +1197,10 @@ export const ResourceAllocationView: React.FC<ResourceAllocationViewProps> = ({
                             return (
                               <div
                                 key={b.id}
-                                className={`text-[11px] p-1.5 rounded-lg border flex items-center justify-between ${
+                                className={`text-[11px] p-2 rounded-xl border flex items-center justify-between ${
                                   hasOverlap
-                                    ? 'bg-amber-50 border-amber-300 text-amber-950 font-medium'
-                                    : 'bg-neutral-50 border-neutral-200'
+                                    ? 'bg-[#FCF3E1] border-[#F3E5C8] text-[#7A5108] font-medium'
+                                    : 'bg-[#FAF8F4] border-[#EAE5DC]'
                                 }`}
                                 title={
                                   hasOverlap
@@ -1189,13 +1210,13 @@ export const ResourceAllocationView: React.FC<ResourceAllocationViewProps> = ({
                               >
                                 <div className="flex items-center gap-1 truncate mr-2">
                                   {hasOverlap && (
-                                    <AlertTriangle className="w-3 h-3 text-amber-600 shrink-0" />
+                                    <AlertTriangle className="w-3 h-3 text-[#8C5B0A] shrink-0" />
                                   )}
-                                  <span className="font-semibold text-neutral-800 truncate">
+                                  <span className="font-semibold text-[#1E2522] truncate">
                                     {b.projectCode} · {b.taskRole}
                                   </span>
                                 </div>
-                                <span className="font-mono text-[10px] text-neutral-500 shrink-0">
+                                <span className="font-mono text-[10px] text-[#6B726E] shrink-0">
                                   {b.startDate}
                                 </span>
                               </div>
@@ -1214,7 +1235,7 @@ export const ResourceAllocationView: React.FC<ResourceAllocationViewProps> = ({
                       setActiveAssignmentToEdit(null);
                       setShowAssignModal(true);
                     }}
-                    className="w-full py-2 text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 rounded-xl transition-colors flex items-center justify-center gap-1.5"
+                    className="w-full py-2 text-xs font-bold text-[#164A31] bg-[#DDF0E4] hover:bg-[#CDE7D7] rounded-full transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Assign on {selectedDateFormatted}</span>
@@ -1230,24 +1251,23 @@ export const ResourceAllocationView: React.FC<ResourceAllocationViewProps> = ({
        * VIEW 3: SHIFT AGENDA LIST VIEW
        * ========================================================================= */}
       {viewMode === 'agenda' && (
-        <div className="bg-white border border-neutral-200/90 rounded-2xl shadow-2xs overflow-hidden">
-          <div className="p-4 border-b border-neutral-200 bg-neutral-50/70 flex items-center justify-between">
-            <h3 className="text-sm font-bold text-neutral-900">
+        <div className="bg-white border border-[#EAE5DC] rounded-[26px] shadow-[0_2px_12px_rgba(0,0,0,0.02)] overflow-hidden">
+          <div className="p-4 sm:px-5 border-b border-[#EAE5DC] bg-[#FAF8F4] flex items-center justify-between">
+            <h3 className="text-sm font-extrabold text-[#1E2522]">
               Active Member Shift Deployments ({filteredAssignments.length})
             </h3>
-            <span className="text-xs text-neutral-500">
+            <span className="text-xs text-[#6B726E]">
               Sorted by date
             </span>
           </div>
 
-          <div className="divide-y divide-neutral-200">
+          <div className="divide-y divide-[#F1EDE5]">
             {filteredAssignments.length === 0 ? (
-              <div className="p-12 text-center text-neutral-400 text-xs">
+              <div className="p-12 text-center text-[#6B726E] text-xs">
                 No shift assignments match the active search/filters.
               </div>
             ) : (
               filteredAssignments.map(asg => {
-                // Check if any date in this assignment has multi-task collision
                 const conflictingDates = getDatesInRange(asg.startDate, asg.endDate).filter(d => {
                   const tasks = multiTaskValidationMap.get(`${asg.resourceId}_${d}`) || [];
                   return tasks.length > 1;
@@ -1257,42 +1277,42 @@ export const ResourceAllocationView: React.FC<ResourceAllocationViewProps> = ({
                 return (
                   <div
                     key={asg.id}
-                    className={`p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs transition-colors hover:bg-neutral-50 ${
-                      isMultiTaskConflict ? 'bg-amber-50/50 border-l-4 border-l-amber-500' : ''
+                    className={`p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs transition-colors hover:bg-[#FAF8F4] ${
+                      isMultiTaskConflict ? 'bg-[#FCF3E1]/40 border-l-4 border-l-[#D97706]' : ''
                     }`}
                   >
                     <div className="space-y-1">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-bold text-neutral-900 text-sm">
+                        <span className="font-bold text-[#1E2522] text-sm">
                           {asg.resourceName}
                         </span>
-                        <span className="font-mono text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">
+                        <span className="font-mono text-[11px] font-bold text-[#17593A] bg-[#E9F4ED] border border-[#D3E9DB] px-2.5 py-0.5 rounded-full">
                           {asg.projectCode} · {asg.projectTitle}
                         </span>
                         {isMultiTaskConflict && (
                           <span
-                            className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-900 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded cursor-help"
+                            className="inline-flex items-center gap-1 text-[10px] font-bold text-[#7A5108] bg-[#FDF0CC] border border-[#F3E5C8] px-2.5 py-0.5 rounded-full cursor-help"
                             title={`Validation Warning: ${asg.resourceName} is assigned to multiple project tasks on dates: ${conflictingDates.join(', ')}`}
                           >
-                            <AlertTriangle className="w-3 h-3 text-amber-600" />
+                            <AlertTriangle className="w-3 h-3 text-[#8C5B0A]" />
                             Multi-Task Alert ({conflictingDates.length} overlapping dates)
                           </span>
                         )}
                       </div>
-                      <div className="text-neutral-600 font-medium">
-                        Task: <span className="text-neutral-900">{asg.taskRole}</span>
+                      <div className="text-[#4B524E] font-medium">
+                        Task: <span className="text-[#1E2522] font-semibold">{asg.taskRole}</span>
                       </div>
-                      <div className="text-[11px] text-neutral-400">
+                      <div className="text-[11px] text-[#6B726E]">
                         Client: {asg.clientName} {asg.notes && `· Notes: "${asg.notes}"`}
                       </div>
                     </div>
 
                     <div className="flex items-center gap-4 self-end sm:self-auto shrink-0">
                       <div className="text-right">
-                        <div className="font-mono font-bold text-neutral-900">
+                        <div className="font-mono font-bold text-[#1E2522] tabular-nums">
                           {asg.startDate} {asg.endDate !== asg.startDate && `to ${asg.endDate}`}
                         </div>
-                        <div className="text-[11px] text-neutral-500 font-medium">
+                        <div className="text-[11px] text-[#6B726E] font-medium tabular-nums">
                           {asg.shift} · {formatCurrency(asg.dailyCost, currency)}
                         </div>
                       </div>
@@ -1300,7 +1320,7 @@ export const ResourceAllocationView: React.FC<ResourceAllocationViewProps> = ({
                       <button
                         type="button"
                         onClick={e => handleEditAssignment(asg, e)}
-                        className="px-3 py-1.5 text-xs font-semibold text-neutral-700 bg-neutral-100 hover:bg-neutral-200 rounded-lg transition-colors"
+                        className="px-3.5 py-1.5 text-xs font-bold text-[#5E4B3C] bg-[#F7F3EC] hover:bg-[#EFE9DF] border border-[#E6DFD3] rounded-full transition-colors cursor-pointer"
                       >
                         Edit
                       </button>

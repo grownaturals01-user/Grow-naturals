@@ -1,6 +1,6 @@
 import React from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
-import FeatureModule from "./feature-module/feature-module";
+import FeatureModule from "./features/features";
 import { authRoutes, posPages, unAuthRoutes } from "./routes/path";
 import { base_path } from "./environment";
 import { AuthProvider } from "./context/AuthContext";

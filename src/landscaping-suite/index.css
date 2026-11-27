@@ -1,20 +1,498 @@
 @import "tailwindcss";
-@import "../styles/landscaping-theme.css";
 
-.landscaping-suite-root {
-  font-family: 'Nunito', 'Poppins', sans-serif;
-  color: #1e293b;
+@theme {
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+@layer base {
+  :root {
+    --sat: env(safe-area-inset-top, 0px);
+    --sar: env(safe-area-inset-right, 0px);
+    --sab: env(safe-area-inset-bottom, 0px);
+    --sal: env(safe-area-inset-left, 0px);
+  }
+
+  *, ::before, ::after {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  html, body {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    -webkit-font-smoothing: antialiased;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+    background-color: #fbf9f5;
+    color: #1f2937;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  button, input, select, textarea, pre, code, kbd, samp {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  }
+  
+  .font-mono {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .font-sans {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  }
+
+  /* Safe area padding utilities for iPhone notch, Dynamic Island, and home indicator bar */
+  .pt-safe {
+    padding-top: max(0.75rem, env(safe-area-inset-top));
+  }
+
+  .pb-safe {
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  }
+
+  .pb-tabbar {
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .ios-active-scale {
+    transition: transform 0.12s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.12s ease;
+  }
+  .ios-active-scale:active {
+    transform: scale(0.96);
+    opacity: 0.9;
+  }
+
+  .touch-scroll,
+  .overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+
+  /* Universal Header-Style Select Styling */
+  select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-color: #ffffff;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23737373' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.85rem center;
+    background-size: 1rem 1rem;
+    border: 1px solid rgba(229, 231, 235, 0.95);
+    color: #1f2937;
+    padding: 0.5rem 2.4rem 0.5rem 1rem;
+    border-radius: 9999px;
+    font-weight: 700;
+    font-size: 0.8125rem;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  select:hover {
+    border-color: #cbd5e1;
+    background-color: #f8fafc;
+  }
+
+  select:focus {
+    outline: none;
+    border-color: #111827;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.4);
+    background-color: #ffffff;
+  }
+
+  select option {
+    background-color: #ffffff;
+    color: #111827;
+    font-weight: 600;
+    padding: 10px 14px;
+    border-radius: 0.75rem;
+  }
+
+  select:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background-color: #f5f5f5;
+  }
+}
+
+/* Explicit class for custom styled dropdown elements matching screenshot */
+.terra-dropdown-menu {
+  background-color: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  border-radius: 1.5rem;
+  box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.12), 0 4px 12px -2px rgba(0, 0, 0, 0.04);
+  padding: 0.75rem;
+}
+
+.terra-dropdown-item {
+  color: #1f2937;
+  font-weight: 700;
+  font-size: 0.875rem;
+  border-radius: 0.75rem;
+  padding: 0.625rem 0.875rem;
+  transition: all 0.15s ease-in-out;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.terra-dropdown-item:hover {
+  background-color: #f9fafb;
+  color: #111827;
+}
+
+
+/* Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.82;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+    opacity: 0.95;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes progressReveal {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes progressSheen {
+  0% {
+    transform: translateX(-100%);
+  }
+  55%, 100% {
+    transform: translateX(220%);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-page-enter {
+  animation: pageEnter 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-scale-in {
+  animation: scaleIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-slide-in-right {
+  animation: slideInRight 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-pulse-subtle {
+  animation: pulseGlow 3s ease-in-out infinite;
+}
+
+/* Claymorphic tactile styling */
+.clay-modal {
+  background-color: #FAF8F4;
+  border: 1px solid #EAE5DC;
+  box-shadow: 
+    0 25px 70px -15px rgba(20, 61, 43, 0.22),
+    0 10px 30px -8px rgba(20, 61, 43, 0.1),
+    inset 0 1px 2px rgba(255, 255, 255, 0.95);
+}
+
+.clay-inset {
+  background-color: #FFFFFF;
+  border: 1.5px solid #EAE5DC;
+  box-shadow: inset 0 2px 4px rgba(30, 37, 34, 0.04), 0 1px 2px rgba(255, 255, 255, 0.8);
+}
+
+.clay-button-tactile {
+  box-shadow: 
+    0 4px 12px -2px rgba(35, 45, 60, 0.15),
+    0 1px 3px rgba(35, 45, 60, 0.08),
+    inset 0 1px 1px rgba(255, 255, 255, 0.6);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.clay-button-tactile:hover {
+  transform: translateY(-1px);
+  box-shadow: 
+    0 6px 16px -2px rgba(35, 45, 60, 0.2),
+    0 2px 5px rgba(35, 45, 60, 0.1),
+    inset 0 1px 1px rgba(255, 255, 255, 0.8);
+}
+
+.clay-button-tactile:active {
+  transform: translateY(1px);
+  box-shadow: 
+    0 2px 6px -1px rgba(35, 45, 60, 0.15),
+    inset 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* Hover lift effect for cards */
+.card-hover-lift {
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card-hover-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px -6px rgba(120, 80, 50, 0.08), 0 4px 10px -2px rgba(120, 80, 50, 0.04);
+}
+
+/* Custom rounded pill styling & custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #e2d5c8;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #cdbeaf;
+}
+
+/* Complete scrollbar hiding utility & automatic scrollbar hiding for all horizontal tables */
+.no-scrollbar::-webkit-scrollbar,
+.overflow-x-auto:has(table)::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+.no-scrollbar,
+.overflow-x-auto:has(table) {
+  -ms-overflow-style: none !important; /* IE and Edge */
+  scrollbar-width: none !important; /* Firefox */
+}
+
+/* Print styles & print-only element hiding in screen display */
+.print-only {
+  display: none;
 }
 
 @media print {
+  @page {
+    margin: 12mm 15mm;
+    size: auto;
+  }
+
   .no-print {
     display: none !important;
   }
+
   .print-only {
     display: block !important;
   }
+
   body {
     background: white !important;
     color: black !important;
   }
+
+  /* Prevent page breaks inside cards, tables and signature rows */
+  .print-break-inside-avoid {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  /* Clean up modal wrappers and backdrop during native browser print */
+  .clay-modal {
+    box-shadow: none !important;
+    border: none !important;
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: white !important;
+  }
+
+  .rounded-full.overflow-hidden > div[style*="width"],
+  .rounded-full.overflow-hidden > div[style*="width"]::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
+
+/* =========================================================================
+   GLOBAL MICRO-ANIMATIONS (BUTTONS, PROGRESS BARS, ICONS) FOR ALL PAGES
+   ========================================================================= */
+@layer base {
+  /* Smooth interactive transitions & tactile feedback across buttons */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    transition-property: color, background-color, border-color, box-shadow, opacity, transform, translate, scale;
+    transition-duration: 180ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  button[class*="rounded-"]:not(:disabled):not([class*="w-full"]):not([class*="absolute"]):not([class*="fixed"]):active,
+  [role="button"][class*="rounded-"]:not([aria-disabled="true"]):not([class*="w-full"]):not([class*="absolute"]):not([class*="fixed"]):active {
+    scale: 0.97;
+  }
+
+  @media (hover: hover) {
+    button[class*="rounded-full"]:not(:disabled):not([class*="w-full"]):not([class*="absolute"]):not([class*="fixed"]):hover {
+      translate: 0 -1px;
+    }
+  }
+
+  /* Crisp directional & scale micro-animations on Lucide icons inside buttons */
+  button:not(:disabled) svg.lucide,
+  [role="button"]:not([aria-disabled="true"]) svg.lucide {
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+  }
+
+  @media (hover: hover) {
+    button:not(:disabled):hover svg.lucide:not(.animate-spin):not([class*="rotate-"]) {
+      transform: scale(1.1);
+    }
+    button:not(:disabled):hover svg.lucide-plus {
+      transform: rotate(90deg) scale(1.08);
+    }
+    button:not(:disabled):hover svg.lucide-chevron-right,
+    button:not(:disabled):hover svg.lucide-arrow-right {
+      transform: translateX(2px);
+    }
+    button:not(:disabled):hover svg.lucide-chevron-left,
+    button:not(:disabled):hover svg.lucide-arrow-left {
+      transform: translateX(-2px);
+    }
+    button:not(:disabled):hover svg.lucide-arrow-up-right,
+    button:not(:disabled):hover svg.lucide-external-link {
+      transform: translate(1.5px, -1.5px);
+    }
+    button:not(:disabled):hover svg.lucide-download {
+      transform: translateY(1.5px);
+    }
+    button:not(:disabled):hover svg.lucide-upload {
+      transform: translateY(-1.5px);
+    }
+    button:not(:disabled):hover svg.lucide-rotate-ccw,
+    button:not(:disabled):hover svg.lucide-refresh-cw {
+      transform: rotate(-45deg);
+    }
+  }
+
+  button:not(:disabled):active svg.lucide:not(.animate-spin) {
+    transform: scale(0.92);
+  }
+}
+
+/* Smooth animated width fill & subtle sheen across all progress bars */
+.rounded-full.overflow-hidden > div[style*="width"] {
+  position: relative;
+  overflow: hidden;
+  transform-origin: left center;
+  transition: width 650ms cubic-bezier(0.22, 1, 0.36, 1), background-color 300ms ease;
+  animation: progressReveal 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.rounded-full.overflow-hidden > div.h-full[style*="width"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.32) 50%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
+  animation: progressSheen 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  pointer-events: none;
+}
+
+.rounded-full.overflow-hidden > div[style*="width: 0%"]::after,
+.rounded-full.overflow-hidden > div[style*="width:0%"]::after {
+  display: none;
+}
+
+/* Respect OS-level reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in,
+  .animate-page-enter,
+  .animate-scale-in,
+  .animate-slide-in-right,
+  .animate-pulse-subtle,
+  .rounded-full.overflow-hidden > div[style*="width"],
+  .rounded-full.overflow-hidden > div.h-full[style*="width"]::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  button,
+  [role="button"],
+  button svg.lucide,
+  .card-hover-lift {
+    transition: none !important;
+    transform: none !important;
+    scale: none !important;
+    translate: none !important;
+  }
+}
+
+
