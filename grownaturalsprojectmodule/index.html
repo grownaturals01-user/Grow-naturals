@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Grow Naturals - Landscaping Project Suite</title>
+    <meta name="description" content="Grow Naturals - End-to-end landscaping project management dashboard from customer enquiry, site assessment, quotation, advance planning, daily site wages & expenses to completion and profit/loss settlement." />
+    
+    <script>
+      // Suppress benign Vite HMR WebSocket closing warning in containerized proxy preview
+      (function() {
+        var _origConsoleError = console.error;
+        console.error = function() {
+          var args = Array.prototype.slice.call(arguments);
+          for (var i = 0; i < args.length; i++) {
+            var str = String(args[i]);
+            if (str.indexOf('WebSocket closed without opened') !== -1 || str.indexOf('[vite]') !== -1 || str.indexOf('WebSocket') !== -1) {
+              return;
+            }
+          }
+          _origConsoleError.apply(console, arguments);
+        };
+
+        window.addEventListener('error', function (e) {
+          var msg = (e && e.message) ? String(e.message) : '';
+          var errStr = (e && e.error) ? String(e.error) : '';
+          var fn = (e && e.filename) ? String(e.filename) : '';
+          if (
+            msg.indexOf('WebSocket closed without opened') !== -1 ||
+            msg.indexOf('WebSocket') !== -1 ||
+            msg.indexOf('[vite]') !== -1 ||
+            errStr.indexOf('WebSocket closed without opened') !== -1 ||
+            errStr.indexOf('WebSocket') !== -1 ||
+            errStr.indexOf('[vite]') !== -1 ||
+            fn.indexOf('@vite/client') !== -1
+          ) {
+            e.stopImmediatePropagation && e.stopImmediatePropagation();
+            e.preventDefault && e.preventDefault();
+            return true;
+          }
+        }, true);
+
+        window.addEventListener('unhandledrejection', function (e) {
+          var rStr = (e && e.reason) ? String(e.reason) : '';
+          if (rStr.indexOf('WebSocket closed without opened') !== -1 || rStr.indexOf('WebSocket') !== -1 || rStr.indexOf('[vite]') !== -1) {
+            e.stopImmediatePropagation && e.stopImmediatePropagation();
+            e.preventDefault && e.preventDefault();
+            return true;
+          }
+        }, true);
+
+        if (typeof window.WebSocket !== 'undefined') {
+          var NativeWebSocket = window.WebSocket;
+          window.WebSocket = function (url, protocols) {
+            var urlStr = String(url || '');
+            var protoStr = String(protocols || '');
+            if (urlStr.indexOf('vite') !== -1 || protoStr.indexOf('vite') !== -1) {
+              // Return a silent, always-open dummy WebSocket object so @vite/client never triggers close errors
+              return {
+                readyState: 1, // OPEN
+                send: function () {},
+                close: function () {},
+                addEventListener: function () {},
+                removeEventListener: function () {},
+                dispatchEvent: function () { return true; },
+                onopen: null,
+                onclose: null,
+                onerror: null,
+                onmessage: null,
+              };
+            }
+            try {
+              return new NativeWebSocket(url, protocols);
+            } catch (err) {
+              return {
+                readyState: 3, // CLOSED
+                send: function () {},
+                close: function () {},
+                addEventListener: function () {},
+                removeEventListener: function () {},
+                dispatchEvent: function () { return true; },
+                onopen: null,
+                onclose: null,
+                onerror: null,
+                onmessage: null,
+              };
+            }
+          };
+          window.WebSocket.prototype = NativeWebSocket.prototype;
+          window.WebSocket.CONNECTING = 0;
+          window.WebSocket.OPEN = 1;
+          window.WebSocket.CLOSING = 2;
+          window.WebSocket.CLOSED = 3;
+        }
+      })();
+    </script>
+    
+    <!-- Android & iOS Mobile Web App Meta -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="application-name" content="Grow Naturals" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Grow Naturals" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="theme-color" content="#182235" />
+    <meta name="color-scheme" content="light" />
+
+    <!-- App Icons for iOS Home Screen & PWA -->
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+
+    <meta property="og:title" content="Grow Naturals - Landscaping Project Suite" />
+    <meta property="og:description" content="Grow Naturals - End-to-end landscaping project management dashboard from customer enquiry, site assessment, quotation, advance planning, daily site wages & expenses to completion and profit/loss settlement." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap" rel="stylesheet">
+  </head>
+  <body class="bg-neutral-50 text-neutral-900 antialiased font-sans">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

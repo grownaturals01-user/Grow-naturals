@@ -1,0 +1,10 @@
+{
+  "name": "13-nov-GN 1 Landscaping Project Suite",
+  "description": "End-to-end landscaping project management dashboard from customer enquiry, site assessment, quotation, advance planning, daily site wages \u0026 expenses to completion and profit/loss settlement.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

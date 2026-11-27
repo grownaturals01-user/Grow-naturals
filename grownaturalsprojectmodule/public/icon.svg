@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <rect width="512" height="512" rx="112" fill="#182235" />
+  <rect x="8" y="8" width="496" height="496" rx="104" fill="none" stroke="#ebdccf" stroke-width="6" stroke-opacity="0.25" />
+  <g transform="translate(256, 260) scale(1.15)">
+    <!-- Soil Mound -->
+    <path d="M-100,140 Q0,105 100,140 Z" fill="#2d2218" opacity="0.8" />
+    <!-- Curved Stem -->
+    <path d="M0,135 Q-10,30 5,-40" fill="none" stroke="#ebdccf" stroke-width="16" stroke-linecap="round" />
+    <!-- Left Leaf (Gold) -->
+    <path d="M-5,10 C-70,0 -120,-60 -80,-120 C-40,-110 -10,-60 -5,10 Z" fill="#fedfa9" />
+    <!-- Right Leaf (Emerald) -->
+    <path d="M5,-20 C60,-40 120,-80 85,-140 C45,-125 15,-70 5,-20 Z" fill="#10b981" />
+    <!-- Leaf veins -->
+    <path d="M-15,-15 Q-55,-60 -75,-95" fill="none" stroke="#f59e0b" stroke-width="4" stroke-linecap="round" opacity="0.6" />
+    <path d="M12,-35 Q50,-70 70,-115" fill="none" stroke="#059669" stroke-width="4" stroke-linecap="round" opacity="0.6" />
+  </g>
+</svg>

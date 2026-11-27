@@ -39,6 +39,9 @@ react/
 rest-pos/
 lau-pos/
 retail-pos/
-grownaturalsprojectmodule/
+# grownaturalsprojectmodule ignores
+grownaturalsprojectmodule/node_modules/
+grownaturalsprojectmodule/dist/
+grownaturalsprojectmodule/.env
 test-*.js
 test-*.ts

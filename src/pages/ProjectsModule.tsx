@@ -4,15 +4,15 @@ import { ArrowLeft, ExternalLink, RotateCw, AlertTriangle, ShieldCheck } from 'l
 
 export const ProjectsModule: React.FC = () => {
   const navigate = useNavigate();
-  const [projectUrl, setProjectUrl] = useState<string>('http://localhost:3000');
+  const [projectUrl, setProjectUrl] = useState<string>('https://project.grownaturals.in');
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [loadError, setLoadError] = useState<boolean>(false);
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const hostname = window.location.hostname || 'localhost';
-      setProjectUrl(`http://${hostname}:3000`);
+      const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+      setProjectUrl(isLocal ? 'http://localhost:3000' : 'https://project.grownaturals.in');
     }
 
     // Safety timeout: if iframe takes longer than 4s, clear loading spinner
@@ -108,7 +108,7 @@ export const ProjectsModule: React.FC = () => {
                 color: '#93C5FD',
               }}
             >
-              Port 3000 • Full Screen
+              Live Suite • Full Screen
             </span>
           </div>
         </div>

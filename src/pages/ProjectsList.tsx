@@ -95,13 +95,18 @@ export const ProjectsList: React.FC = () => {
 
         <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
           <a
-            href="http://localhost:3000"
+            href={
+              typeof window !== 'undefined' &&
+              (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+                ? 'http://localhost:3000'
+                : 'https://project.grownaturals.in'
+            }
             target="_blank"
             rel="noreferrer"
             className="btn btn-outline-success btn-sm"
             style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '8px 14px', borderRadius: '8px', fontWeight: 600, fontSize: '0.85rem' }}
           >
-            <ExternalLink size={15} /> Landscaping Suite (Port 3000)
+            <ExternalLink size={15} /> Landscaping Suite
           </a>
           <Link to="/projects/new" className="proj-btn-new">
             <Plus size={16} /> New Project
