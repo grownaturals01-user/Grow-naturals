@@ -232,6 +232,19 @@ function safeLocalStorageSet(key: string, value: string): boolean {
 const ProjectContext = createContext<ProjectContextType | undefined>(undefined);
 
 export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  // One-time purge of legacy demo/dump data from user's browser localStorage
+  try {
+    const PURGE_FLAG = 'terraflow_purge_demo_data_v3';
+    if (!localStorage.getItem(PURGE_FLAG)) {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem('terraflow_expenses_v1');
+      localStorage.removeItem('terraflow_call_logs_v1');
+      localStorage.removeItem('terraflow_company_resources_v2');
+      localStorage.removeItem('terraflow_resource_assignments_v2');
+      localStorage.setItem(PURGE_FLAG, 'true');
+    }
+  } catch {}
+
   const isDemoProject = (p: LandscapingProject) => {
     if (!p || !p.id) return false;
     return (
