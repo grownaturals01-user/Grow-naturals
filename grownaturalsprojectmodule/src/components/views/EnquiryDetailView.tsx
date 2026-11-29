@@ -81,6 +81,7 @@ import {
   Coins,
   X,
   Share2,
+  FolderOpen,
 } from 'lucide-react';
 import { useCalculator } from '../../context/CalculatorContext';
 
@@ -240,15 +241,17 @@ export const EnquiryDetailView: React.FC = () => {
       const found = projects.find((p) => p.id === activeEnquiryId);
       if (found) return found;
     }
-    return allEnquiries[0] || projects[0];
+    return allEnquiries[0] || projects[0] || null;
   }, [activeEnquiryId, projects, allEnquiries]);
 
-  const client = currentEnquiry.step1Enquiry;
-  const enquiryCode = currentEnquiry.enquiryId || currentEnquiry.code || 'ENQ-001';
+  const hasEnquiry = Boolean(currentEnquiry && currentEnquiry.step1Enquiry);
+  const client = currentEnquiry?.step1Enquiry || ({} as any);
+  const enquiryCode = currentEnquiry?.enquiryId || currentEnquiry?.code || 'ENQ-001';
   const linkedProjectRecord = useMemo(
     () =>
       projects.find(
         (p) =>
+          currentEnquiry &&
           p.id !== currentEnquiry.id &&
           (p.id === currentEnquiry.convertedToProjectRecordId ||
             p.convertedFromEnquiryRecordId === currentEnquiry.id)
@@ -256,19 +259,19 @@ export const EnquiryDetailView: React.FC = () => {
     [projects, currentEnquiry]
   );
   const isAlreadyConverted = Boolean(
-    currentEnquiry.isConvertedToProject &&
+    currentEnquiry?.isConvertedToProject &&
       (currentEnquiry.convertedToProjectRecordId ||
         linkedProjectRecord ||
         currentEnquiry.enquiryStageBadge === 'Converted' ||
         client.enquiryStatus === 'Converted to Project')
   );
   const targetProjectRecordId =
-    linkedProjectRecord?.id || currentEnquiry.convertedToProjectRecordId || currentEnquiry.id;
+    linkedProjectRecord?.id || currentEnquiry?.convertedToProjectRecordId || currentEnquiry?.id || '';
 
   // Site Visit Calculator State
   const initialHasChargeableVisit =
-    currentEnquiry.step2SiteVisit?.isFreeVisit === false ||
-    (currentEnquiry.siteVisits || []).some((v) => (v.totalCharge || 0) > 0);
+    currentEnquiry?.step2SiteVisit?.isFreeVisit === false ||
+    (currentEnquiry?.siteVisits || []).some((v) => (v.totalCharge || 0) > 0);
   const [siteLocationType, setSiteLocationType] = useState<'Inside Madurai' | 'Outside Madurai'>(
     client.locationType || 'Inside Madurai'
   );
@@ -336,21 +339,21 @@ export const EnquiryDetailView: React.FC = () => {
 
   // Pre-conversion Advance Received state (Step 7)
   const [preConvAdvanceAmount, setPreConvAdvanceAmount] = useState<number>(
-    Number(currentEnquiry.step4Planning?.advanceReceivedAmount || 0)
+    Number(currentEnquiry?.step4Planning?.advanceReceivedAmount || 0)
   );
   const [preConvPaymentMode, setPreConvPaymentMode] = useState<
     'Bank Transfer' | 'UPI / QR' | 'Cheque' | 'Cash' | 'Card'
-  >(currentEnquiry.step4Planning?.paymentMode || 'UPI / QR');
+  >(currentEnquiry?.step4Planning?.paymentMode || 'UPI / QR');
   const [preConvPaymentDate, setPreConvPaymentDate] = useState<string>(
-    currentEnquiry.step4Planning?.advancePaymentDate || new Date().toISOString().split('T')[0]
+    currentEnquiry?.step4Planning?.advancePaymentDate || new Date().toISOString().split('T')[0]
   );
   const [preConvReference, setPreConvReference] = useState<string>(
-    currentEnquiry.step4Planning?.transactionReference || ''
+    currentEnquiry?.step4Planning?.transactionReference || ''
   );
 
   // Sync state when active enquiry changes
   useEffect(() => {
-    if (client) {
+    if (client && currentEnquiry) {
       const hasCharge =
         currentEnquiry.step2SiteVisit?.isFreeVisit === false ||
         (currentEnquiry.siteVisits || []).some((v) => (v.totalCharge || 0) > 0);
@@ -359,12 +362,12 @@ export const EnquiryDetailView: React.FC = () => {
       setDistanceKm(currentEnquiry.step2SiteVisit?.distanceFromHubKm || (hasCharge ? 15 : 0));
       setVisitStaff(currentEnquiry.step2SiteVisit?.assessedBy || 'Site Surveyor');
     }
-    setPreConvAdvanceAmount(Number(currentEnquiry.step4Planning?.advanceReceivedAmount || 0));
-    setPreConvPaymentMode(currentEnquiry.step4Planning?.paymentMode || 'UPI / QR');
+    setPreConvAdvanceAmount(Number(currentEnquiry?.step4Planning?.advanceReceivedAmount || 0));
+    setPreConvPaymentMode(currentEnquiry?.step4Planning?.paymentMode || 'UPI / QR');
     setPreConvPaymentDate(
-      currentEnquiry.step4Planning?.advancePaymentDate || new Date().toISOString().split('T')[0]
+      currentEnquiry?.step4Planning?.advancePaymentDate || new Date().toISOString().split('T')[0]
     );
-    setPreConvReference(currentEnquiry.step4Planning?.transactionReference || '');
+    setPreConvReference(currentEnquiry?.step4Planning?.transactionReference || '');
     setInlineProductInsertAfterIdx(null);
     setBoqInsertAfterIdx(null);
     setEditBoqDraft(null);
@@ -381,7 +384,7 @@ export const EnquiryDetailView: React.FC = () => {
   const calculatedBalance = Math.max(0, calculatedTotalVisitCharge - Number(amountCollected || 0));
 
   // Quotation Revisions & Final Quotation Summary
-  const revisions = currentEnquiry.quotationRevisions || [];
+  const revisions = currentEnquiry?.quotationRevisions || [];
   const activeRev =
     revisions.find((r) => r.id === selectedRevisionId) ||
     revisions.find((r) => r.status === 'Approved') ||
@@ -390,7 +393,7 @@ export const EnquiryDetailView: React.FC = () => {
 
   const finalQuote = useMemo(() => {
     const rev =
-      currentEnquiry.lockedApprovedQuotation ||
+      currentEnquiry?.lockedApprovedQuotation ||
       revisions.find((r) => r.status === 'Approved') ||
       activeRev;
     if (rev) {
@@ -1713,6 +1716,31 @@ export const EnquiryDetailView: React.FC = () => {
       handleSelectSection(nextStep.id);
     }
   };
+
+  if (!currentEnquiry || !hasEnquiry) {
+    return (
+      <div className="w-full max-w-[1440px] mx-auto py-20 px-4 text-center">
+        <div className="bg-white rounded-[24px] border border-[#EAE5DC] p-10 max-w-md mx-auto space-y-4 shadow-sm">
+          <div className="w-12 h-12 rounded-2xl bg-[#FAF8F4] border border-[#DFD8CC] text-[#1E2522] flex items-center justify-center mx-auto">
+            <FolderOpen className="w-6 h-6" />
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-[#1E2522]">No Enquiry Selected</h3>
+            <p className="text-xs text-[#6B726E] mt-1">
+              Select an enquiry from the Enquiries Pipeline or create a new client enquiry.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setCurrentView('enquiries')}
+            className="px-5 py-2.5 bg-black hover:bg-[#1E1E1E] text-white text-xs font-bold rounded-full transition-all cursor-pointer inline-flex items-center gap-2"
+          >
+            <span>Go to Enquiries Pipeline</span>
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full max-w-[1440px] mx-auto pb-20 flex flex-col gap-4 sm:gap-5 animate-fade-in relative">

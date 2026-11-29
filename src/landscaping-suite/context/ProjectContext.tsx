@@ -232,19 +232,37 @@ function safeLocalStorageSet(key: string, value: string): boolean {
 const ProjectContext = createContext<ProjectContextType | undefined>(undefined);
 
 export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const isDemoProject = (p: LandscapingProject) => {
+    if (!p || !p.id) return false;
+    return (
+      p.id === 'proj-mwc7gwo9' ||
+      p.id.startsWith('proj-prj-') ||
+      p.id.startsWith('enq-') ||
+      p.id.startsWith('proj-green-haven') ||
+      p.id.startsWith('proj-azure-palms') ||
+      p.id.startsWith('proj-skyline-penthouse') ||
+      p.id.startsWith('proj-silver-oak') ||
+      p.id.startsWith('proj-palm-grove') ||
+      p.id.startsWith('proj-rejected-enq') ||
+      p.id.startsWith('proj-no-response-enq') ||
+      p.id.startsWith('proj-villa-landscaping-0024')
+    );
+  };
+
   const [projects, setProjects] = useState<LandscapingProject[]>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved !== null) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed)) {
-          return parsed;
+          const nonDemo = parsed.filter(p => !isDemoProject(p));
+          return nonDemo;
         }
       }
     } catch {
       // fallback
     }
-    return DEMO_LANDSCAPING_PROJECTS;
+    return INITIAL_LANDSCAPING_PROJECTS;
   });
 
   const [currency, setCurrencyState] = useState<Currency>(() => {
@@ -254,19 +272,9 @@ export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
     return '₹';
   });
 
-  const [activeProjectId, setActiveProjectId] = useState<string | null>(() => {
-    const firstProj = DEMO_LANDSCAPING_PROJECTS.find(
-      p => p.isConvertedToProject && p.recordType !== 'enquiry'
-    );
-    return firstProj?.id || DEMO_LANDSCAPING_PROJECTS[0]?.id || null;
-  });
+  const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
 
-  const [activeEnquiryId, setActiveEnquiryId] = useState<string | null>(() => {
-    const firstEnquiry = DEMO_LANDSCAPING_PROJECTS.find(
-      p => p.recordType !== 'project' && (!p.isConvertedToProject || p.recordType === 'enquiry')
-    );
-    return firstEnquiry?.id || 'enq-001';
-  });
+  const [activeEnquiryId, setActiveEnquiryId] = useState<string | null>(null);
 
   const [activeEnquirySection, setActiveEnquirySection] = useState<string | null>(null);
   const [currentView, setCurrentView] = useState<AppView>('dashboard');
@@ -384,7 +392,9 @@ export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
       const saved = localStorage.getItem('terraflow_call_logs_v1');
       if (saved !== null) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) return parsed;
+        if (Array.isArray(parsed)) {
+          return parsed.filter(l => !l.id?.startsWith('call-100'));
+        }
       }
     } catch {}
     return INITIAL_CALL_LOGS;
@@ -556,7 +566,10 @@ export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
       .then(data => {
         if (cancelled || !data?.state) return;
         const st = data.state;
-        if (Array.isArray(st.projects)) setProjects(st.projects);
+        if (Array.isArray(st.projects)) {
+          const nonDemo = st.projects.filter((p: any) => !isDemoProject(p));
+          setProjects(nonDemo);
+        }
         if (Array.isArray(st.expenses)) setExpenses(st.expenses);
         if (Array.isArray(st.companyResources)) setCompanyResources(st.companyResources);
         if (Array.isArray(st.resourceAssignments)) setResourceAssignments(st.resourceAssignments);
