@@ -103,10 +103,10 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
   const { createNewProject, projects, currency } = useProjects();
 
   const [recordMode, setRecordMode] = useState<'project' | 'enquiry'>(initialRecordType);
-  const [activeTab, setActiveTab] = useState<'existing' | 'new'>('existing');
+  const [activeTab, setActiveTab] = useState<'existing' | 'new'>(() => projects.length > 0 ? 'existing' : 'new');
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
-  const [selectedCustomerId, setSelectedCustomerId] = useState<string>('walkin');
+  const [selectedCustomerId, setSelectedCustomerId] = useState<string>('');
 
   // New customer form state
   const [title, setTitle] = useState('');
@@ -371,81 +371,14 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
   const [isFetchingEditGst, setIsFetchingEditGst] = useState(false);
   const [customerSaveNotice, setCustomerSaveNotice] = useState(false);
 
-  // Default customer list (including past project clients + quick walk-in)
+  // Customer list sourced dynamically from actual projects / enquiries
   const customerList = useMemo(() => {
-    const list: CustomerItem[] = [
-      {
-        id: 'walkin',
-        name: 'Walk in Customer',
-        companyName: '',
-        gstin: '',
-        phone: 'Direct Site Inquiry',
-        email: 'walkin@terraworkspace.in',
-        city: 'Bengaluru Central',
-        siteAddress: 'Brigade Road, Central Commercial District',
-        pincode: '560001',
-        clientType: 'Residential Villa',
-        status: 'Available',
-        pastelTheme: 'sand',
-        notes: 'Direct site inquiry for residential courtyard'
-      },
-      {
-        id: 'anita',
-        name: 'Anita Sharma',
-        companyName: 'Anita Sharma Living Spaces',
-        gstin: '29AAMCS4421P1Z9',
-        panNumber: 'AAMCS4421P',
-        taxpayerType: 'Individual / Proprietorship',
-        phone: '+91 97654 32100',
-        email: 'anita.sharma@gmail.com',
-        city: 'Bengaluru (Indiranagar)',
-        siteAddress: '100 Feet Road, HAL 2nd Stage, Defence Colony, Indiranagar',
-        pincode: '560038',
-        clientType: 'Residential Villa',
-        status: 'Verified Client',
-        pastelTheme: 'blue',
-        notes: 'Residential villa garden and terrace'
-      },
-      {
-        id: 'greenvalley',
-        name: 'Green Valley Residences HOA',
-        companyName: 'Green Valley Residences Property Association',
-        gstin: '29AABCG8842R1Z2',
-        panNumber: 'AABCG8842R',
-        taxpayerType: 'AOP / Society',
-        phone: '+91 98221 44556',
-        email: 'hoa@greenvalley.in',
-        city: 'Bengaluru (Whitefield)',
-        siteAddress: 'Clubhouse Boulevard, Phase 3, Sarjapur-Whitefield Link Road',
-        pincode: '560087',
-        clientType: 'Commercial Plaza',
-        status: 'Verified Client',
-        pastelTheme: 'green',
-        notes: 'Gated community perimeter and central park'
-      },
-      {
-        id: 'oberoi',
-        name: 'Oberoi Luxury Resorts',
-        companyName: 'East India Hotels Oberoi Hospitality Limited',
-        gstin: '29AAABO1984K1ZP',
-        panNumber: 'AAABO1984K',
-        taxpayerType: 'Regular Taxpayer',
-        phone: '+91 99112 23344',
-        email: 'projects@oberoihotels.com',
-        city: 'Bengaluru (Yelahanka)',
-        siteAddress: 'Survey No. 48/2, Bellary Road, Near International Airport Toll, Yelahanka',
-        pincode: '560064',
-        clientType: 'Resort',
-        status: 'VIP Partner',
-        pastelTheme: 'peach',
-        notes: '5-star resort lawns, water cascade & specimen palm avenue'
-      }
-    ];
+    const list: CustomerItem[] = [];
 
     // Add unique existing clients from projects
     const themes: Array<'blue' | 'green' | 'peach' | 'sand'> = ['blue', 'green', 'peach', 'sand'];
     projects.forEach((p, idx) => {
-      const name = p.step1Enquiry.clientName;
+      const name = p.step1Enquiry?.clientName;
       if (name && !list.some(c => c.name.toLowerCase() === name.toLowerCase())) {
         list.push({
           id: p.id,
@@ -496,7 +429,7 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
 
   // Selected customer object
   const selectedCustomer = useMemo(() => {
-    return customerList.find(c => c.id === selectedCustomerId) || customerList[0];
+    return customerList.find(c => c.id === selectedCustomerId) || customerList[0] || null;
   }, [customerList, selectedCustomerId]);
 
   const handleSelectCustomer = (cust: CustomerItem) => {
@@ -818,6 +751,10 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
 
     if (activeTab === 'existing') {
       const chosen = selectedCustomer || customerList[0];
+      if (!chosen) {
+        setActiveTab('new');
+        return;
+      }
       const finalTitle =
         title.trim() ||
         `${chosen.companyName || chosen.name} - ${chosen.clientType} Project`;
@@ -1403,7 +1340,7 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
                       </button>
                     </div>
                   </div>
-                ) : (
+                ) : selectedCustomer ? (
                   /* Selected Customer Preview Card (Pastel clay style from reference image) */
                   <div className="p-5 rounded-3xl bg-gradient-to-br from-[#FAF5EE] via-[#F3ECE1] to-[#E9F3EC] border border-[#E0D5C7] shadow-[0_4px_16px_rgba(0,0,0,0.03)] space-y-3">
                     <div className="flex items-center justify-between gap-2">
@@ -1482,6 +1419,21 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
                       </div>
                     </div>
                   </div>
+                ) : (
+                  <div className="p-8 text-center bg-white/70 border border-[#E5DACD] rounded-3xl space-y-3">
+                    <User className="w-10 h-10 text-neutral-400 mx-auto" />
+                    <h3 className="text-sm font-bold text-[#1C2530]">No Existing Customer Record Selected</h3>
+                    <p className="text-xs text-neutral-500 max-w-sm mx-auto">
+                      There are currently no past customer records in the system. Switch to "+ New Customer" to register a client and start a new project.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('new')}
+                      className="px-4 py-2 bg-[#2A4836] text-white text-xs font-bold rounded-xl shadow-xs"
+                    >
+                      + Register New Customer
+                    </button>
+                  </div>
                 )}
 
                 {/* Project Setup Form */}
@@ -1494,7 +1446,7 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
                     </label>
                     <input
                       type="text"
-                      placeholder={`e.g. ${selectedCustomer.name} Villa Courtyard & Lawn`}
+                      placeholder={selectedCustomer ? `e.g. ${selectedCustomer.name} Villa Courtyard & Lawn` : 'e.g. Villa Courtyard & Lawn'}
                       value={title}
                       onChange={e => setTitle(e.target.value)}
                       className="w-full px-4 py-2.5 bg-white border border-[#E0D5C7] rounded-xl text-xs sm:text-sm text-[#1C2530] focus:ring-2 focus:ring-[#BEDAC5] focus:border-[#4B6B56] focus:outline-none"

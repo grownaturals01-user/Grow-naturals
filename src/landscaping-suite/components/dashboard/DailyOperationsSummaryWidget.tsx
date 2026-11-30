@@ -97,220 +97,35 @@ export const DailyOperationsSummaryWidget: React.FC = () => {
     return `Up to ${dateRange.endDate}`;
   };
 
-  // 6 initial workplace cards matching Screenshot 2026-11-10 at 2.00.04 PM exactly
-  const initialWorkplaces: WorkplaceCardData[] = useMemo(() => [
-    {
-      id: 'wp-1',
-      title: 'Retail Plant Shop - MG Road',
-      type: 'RETAIL SHOP',
-      location: 'Shop #14, Nursery Arcade, MG Road',
-      supervisor: 'Deepak Sharma',
-      status: 'Active Workplace',
-      assignedWorkers: 3,
-      manDays: 3,
-      incurredCost: 1200,
-      disbursedCost: 1200,
-    },
-    {
-      id: 'wp-2',
-      title: 'Central Warehouse & Dispatch Depot',
-      type: 'WAREHOUSE',
-      location: 'Depot Shed 4, Ring Road Bypass',
-      supervisor: 'Rajesh Kumar',
-      status: 'Active Workplace',
-      assignedWorkers: 4,
-      manDays: 4,
-      incurredCost: 1800,
-      disbursedCost: 1400,
-    },
-    {
-      id: 'wp-3',
-      title: 'Green Valley Villa Landscaping',
-      type: 'LANDSCAPING SITE',
-      location: 'Sector 8B, Green Valley Villas',
-      supervisor: 'Ramesh Kumar',
-      status: 'Active Workplace',
-      assignedWorkers: 2,
-      manDays: 2,
-      incurredCost: 1150,
-      disbursedCost: 650,
-    },
-    {
-      id: 'wp-4',
-      title: 'Palm Grove Farmhouse Turf & Irrigation',
-      type: 'LANDSCAPING SITE',
-      location: 'Plot 22, Palm Grove Enclave',
-      supervisor: 'Murugan P.',
-      status: 'Active Workplace',
-      assignedWorkers: 2,
-      manDays: 1,
-      incurredCost: 500,
-      disbursedCost: 150,
-    },
-    {
-      id: 'wp-5',
-      title: 'Urban Terrace Zen Garden - Hiranandani',
-      type: 'LANDSCAPING SITE',
-      location: 'Penthouse 1802, Hiranandani Towers',
-      supervisor: 'Karthik S.',
-      status: 'Active Workplace',
-      assignedWorkers: 1,
-      manDays: 1,
-      incurredCost: 480,
-      disbursedCost: 480,
-    },
-    {
-      id: 'wp-6',
-      title: 'Highway Bypass Tree Afforestation',
-      type: 'LANDSCAPING SITE',
-      location: 'Km 42-48, NH-44 Green Belt Corridor',
-      supervisor: 'Anand V.',
-      status: 'Active Workplace',
-      assignedWorkers: 2,
-      manDays: 1,
-      incurredCost: 550,
-      disbursedCost: 0,
-    },
-  ], []);
+  // Initial workplace cards (empty for clean production state)
+  const initialWorkplaces: WorkplaceCardData[] = useMemo(() => [], []);
 
   // Default seed materials
-  const initialMaterials: ProjectMaterialItem[] = useMemo(() => [
-    {
-      id: 'mat-1',
-      projectId: 'wp-3',
-      projectName: 'Green Valley Villa Landscaping',
-      name: 'Organic Vermicompost',
-      quantityDesc: '60 kg',
-      locationDesc: 'Potting Shed B',
-      amount: 1800,
-      date: '2026-11-10',
-    },
-    {
-      id: 'mat-2',
-      projectId: 'wp-4',
-      projectName: 'Palm Grove Farmhouse Turf & Irrigation',
-      name: 'Coco Peat Compressed Bricks',
-      quantityDesc: '20 blocks',
-      locationDesc: 'Germination Trays',
-      amount: 1200,
-      date: '2026-11-10',
-    },
-    {
-      id: 'mat-3',
-      projectId: 'wp-1',
-      projectName: 'Retail Plant Shop - MG Road',
-      name: 'Drip Micro-Tubes & Emitters',
-      quantityDesc: '15 pcs',
-      locationDesc: 'Polyhouse 2 Repair',
-      amount: 650,
-      date: '2026-11-10',
-    },
-    {
-      id: 'mat-4',
-      projectId: 'wp-5',
-      projectName: 'Urban Terrace Zen Garden - Hiranandani',
-      name: 'Organic Neem Oil Bio-Spray',
-      quantityDesc: '2 liters',
-      locationDesc: 'Mother Plant Block',
-      amount: 750,
-      date: '2026-11-10',
-    },
-    {
-      id: 'mat-5',
-      projectId: 'wp-6',
-      projectName: 'Highway Bypass Tree Afforestation',
-      name: 'Poly Seedling Nursery Bags',
-      quantityDesc: '250 bags',
-      locationDesc: 'Potting Bed 2',
-      amount: 450,
-      date: '2026-11-10',
-    },
-    {
-      id: 'mat-6',
-      projectId: 'wp-3',
-      projectName: 'Green Valley Villa Landscaping',
-      name: 'Red Soil & Sand Blend Mix',
-      quantityDesc: '4 tons',
-      locationDesc: 'Zone 1 Lawn Bed',
-      amount: 3200,
-      date: '2026-11-09',
-    },
-    {
-      id: 'mat-7',
-      projectId: 'wp-4',
-      projectName: 'Palm Grove Farmhouse Turf & Irrigation',
-      name: 'Bermuda Grass Turf Rolls',
-      quantityDesc: '150 sq.ft',
-      locationDesc: 'Front Patio Lawn',
-      amount: 2400,
-      date: '2026-11-09',
-    },
-  ], []);
+  const initialMaterials: ProjectMaterialItem[] = useMemo(() => [], []);
 
   // Default seed petty cash
-  const initialPettyCash: ProjectPettyCashItem[] = useMemo(() => [
-    {
-      id: 'pc-1',
-      projectId: 'wp-3',
-      projectName: 'Green Valley Villa Landscaping',
-      category: 'Chai & Snacks',
-      description: 'Morning Site Muster Chai & Biscuits',
-      location: 'Green Valley Site Office',
-      amount: 420,
-      date: '2026-11-10',
-    },
-    {
-      id: 'pc-2',
-      projectId: 'wp-4',
-      projectName: 'Palm Grove Farmhouse Turf & Irrigation',
-      category: 'Fuel',
-      description: 'Mini Diesel for Soil Compactor & Vibrator',
-      location: 'HPCL Sarjapur Road Bunk',
-      amount: 850,
-      date: '2026-11-10',
-    },
-    {
-      id: 'pc-3',
-      projectId: 'wp-2',
-      projectName: 'Central Warehouse & Dispatch Depot',
-      category: 'Hardware',
-      description: 'GI Tie Wire & PVC Thread Seal Tape',
-      location: 'Local Hardware Store',
-      amount: 380,
-      date: '2026-11-10',
-    },
-    {
-      id: 'pc-4',
-      projectId: 'wp-3',
-      projectName: 'Green Valley Villa Landscaping',
-      category: 'Logistics',
-      description: 'Tempo Trip Carting for Top Soil Dump',
-      location: 'Gate 2 Entrance',
-      amount: 600,
-      date: '2026-11-09',
-    },
-    {
-      id: 'pc-5',
-      projectId: 'wp-1',
-      projectName: 'Retail Plant Shop - MG Road',
-      category: 'Chai & Snacks',
-      description: 'Evening Refreshment for Shop Sales Staff',
-      location: 'Nursery Canteen',
-      amount: 280,
-      date: '2026-11-09',
-    },
-  ], []);
+  const initialPettyCash: ProjectPettyCashItem[] = useMemo(() => [], []);
 
   // Persistent States
   const [workplaces, setWorkplaces] = useState<WorkplaceCardData[]>(() => {
     try {
+      const PURGE_SEED_KEY = 'terraflow_purge_ops_summary_v2';
+      if (!localStorage.getItem(PURGE_SEED_KEY)) {
+        localStorage.removeItem(STORAGE_KEY_WORKPLACES);
+        localStorage.removeItem(STORAGE_KEY_MATERIALS);
+        localStorage.removeItem(STORAGE_KEY_PETTYCASH);
+        localStorage.setItem(PURGE_SEED_KEY, 'true');
+        return [];
+      }
       const saved = localStorage.getItem(STORAGE_KEY_WORKPLACES);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed)) {
+          return parsed.filter(item => !item.id?.startsWith('wp-'));
+        }
       }
     } catch {}
-    return initialWorkplaces;
+    return [];
   });
 
   const [materials, setMaterials] = useState<ProjectMaterialItem[]>(() => {
@@ -318,10 +133,12 @@ export const DailyOperationsSummaryWidget: React.FC = () => {
       const saved = localStorage.getItem(STORAGE_KEY_MATERIALS);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed)) {
+          return parsed.filter(item => !item.id?.startsWith('mat-'));
+        }
       }
     } catch {}
-    return initialMaterials;
+    return [];
   });
 
   const [pettyCash, setPettyCash] = useState<ProjectPettyCashItem[]>(() => {
@@ -329,10 +146,12 @@ export const DailyOperationsSummaryWidget: React.FC = () => {
       const saved = localStorage.getItem(STORAGE_KEY_PETTYCASH);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed)) {
+          return parsed.filter(item => !item.id?.startsWith('pc-'));
+        }
       }
     } catch {}
-    return initialPettyCash;
+    return [];
   });
 
   // Sync to localStorage

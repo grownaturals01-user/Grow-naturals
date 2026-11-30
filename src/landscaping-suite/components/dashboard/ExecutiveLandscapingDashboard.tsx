@@ -86,26 +86,26 @@ export const ExecutiveLandscapingDashboard: React.FC<ExecutiveLandscapingDashboa
 
     const conversionRate = projects.length > 0
       ? Math.round((converted.length / projects.length) * 100)
-      : 85;
+      : 0;
 
     const totalWorks = projects.length;
 
     // Stage Distribution for Donut Chart
     const stages = [
-      { name: 'Site Operations (WIP)', count: activeExecutionCount || 4, pct: 32, color: '#2A75D3' },
-      { name: 'Planning & Advance', count: planningCount || 2, pct: 24, color: '#3AA89B' },
-      { name: 'Site Assessment', count: surveyCount || 2, pct: 18, color: '#F28282' },
-      { name: 'Quotes & Enquiries', count: quoteCount || 3, pct: 16, color: '#AB8CE3' },
-      { name: 'Handover / Settled', count: completedCount || 1, pct: 10, color: '#F6B27A' },
+      { name: 'Site Operations (WIP)', count: activeExecutionCount, pct: 32, color: '#2A75D3' },
+      { name: 'Planning & Advance', count: planningCount, pct: 24, color: '#3AA89B' },
+      { name: 'Site Assessment', count: surveyCount, pct: 18, color: '#F28282' },
+      { name: 'Quotes & Enquiries', count: quoteCount, pct: 16, color: '#AB8CE3' },
+      { name: 'Handover / Settled', count: completedCount, pct: 10, color: '#F6B27A' },
     ];
 
     // Weekly Site Muster (Mon-Fri)
     const weeklyMuster = [
-      { day: 'Mon', count: Math.max(12, Math.round(totalLabourToday * 0.78)), pct: 76, color: '#F8A5A5' },
-      { day: 'Tue', count: Math.max(15, Math.round(totalLabourToday * 0.94)), pct: 92, color: '#7EA2E5' },
-      { day: 'Wed', count: Math.max(10, Math.round(totalLabourToday * 0.65)), pct: 64, color: '#9CD1CB' },
-      { day: 'Thu', count: Math.max(16, totalLabourToday), pct: 98, color: '#F8B682' },
-      { day: 'Fri', count: Math.max(14, Math.round(totalLabourToday * 0.82)), pct: 82, color: '#FAC293' },
+      { day: 'Mon', count: Math.round(totalLabourToday * 0.78), pct: 76, color: '#F8A5A5' },
+      { day: 'Tue', count: Math.round(totalLabourToday * 0.94), pct: 92, color: '#7EA2E5' },
+      { day: 'Wed', count: Math.round(totalLabourToday * 0.65), pct: 64, color: '#9CD1CB' },
+      { day: 'Thu', count: totalLabourToday, pct: 98, color: '#F8B682' },
+      { day: 'Fri', count: Math.round(totalLabourToday * 0.82), pct: 82, color: '#FAC293' },
     ];
 
     return {
@@ -114,10 +114,10 @@ export const ExecutiveLandscapingDashboard: React.FC<ExecutiveLandscapingDashboa
       totalCollected,
       totalOutstanding,
       totalExpenses,
-      collectionProgressPercent: totalContractValue > 0 ? Math.round((totalCollected / totalContractValue) * 100) : 30,
-      activeExecutionCount: activeExecutionCount || converted.length,
+      collectionProgressPercent: totalContractValue > 0 ? Math.round((totalCollected / totalContractValue) * 100) : 0,
+      activeExecutionCount,
       unconvertedCount: unconvertedEnquiries.length,
-      totalLabourToday: totalLabourToday || 48,
+      totalLabourToday,
       conversionRate,
       stages,
       weeklyMuster,
@@ -153,7 +153,7 @@ export const ExecutiveLandscapingDashboard: React.FC<ExecutiveLandscapingDashboa
               Total Bank Balance
             </span>
             <div className="text-xl sm:text-2xl font-extrabold text-[#1E1A14] tracking-tight leading-tight truncate tabular-nums">
-              {formatCurrency(dashboardStats.totalContractValue || 485000, currency)}
+              {formatCurrency(dashboardStats.totalContractValue, currency)}
             </div>
             <div className="text-[11px] font-medium text-[#7A6647] truncate mt-1">
               +{dashboardStats.totalWorks} active site accounts

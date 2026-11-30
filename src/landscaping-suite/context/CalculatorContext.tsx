@@ -179,11 +179,11 @@ interface CalculatorContextType {
 }
 
 const DEFAULT_PRICING_INPUT: ProductPricingInput = {
-  buyingPrice: 300,
+  buyingPrice: 0,
   gstPercent: 18,
   gstMode: 'excluding',
   percentMode: 'markup',
-  percentValue: 20,
+  percentValue: 0,
   expenseMode: 'amount',
   expenseValue: 0,
 };
@@ -225,6 +225,13 @@ export const CalculatorProvider: React.FC<{ children: React.ReactNode }> = ({ ch
 
   const [pricingInput, setPricingInput] = useState<ProductPricingInput>(() => {
     try {
+      const PURGE_CALC_KEY = 'tf_purge_calculator_seed_v2';
+      if (!localStorage.getItem(PURGE_CALC_KEY)) {
+        localStorage.removeItem(STORAGE_KEY_PREFS);
+        localStorage.removeItem(STORAGE_KEY_SNAPSHOTS);
+        localStorage.setItem(PURGE_CALC_KEY, 'true');
+        return DEFAULT_PRICING_INPUT;
+      }
       const raw = localStorage.getItem(STORAGE_KEY_PREFS);
       if (raw) {
         const parsed = JSON.parse(raw);
@@ -234,7 +241,7 @@ export const CalculatorProvider: React.FC<{ children: React.ReactNode }> = ({ ch
             gstPercent: parsed.pricingInput.gstPercent ?? 18,
             gstMode: parsed.pricingInput.gstMode === 'including' ? 'including' : 'excluding',
             percentMode: parsed.pricingInput.percentMode === 'margin' ? 'margin' : 'markup',
-            percentValue: parsed.pricingInput.percentValue ?? 20,
+            percentValue: parsed.pricingInput.percentValue ?? 0,
             expenseMode: parsed.pricingInput.expenseMode === 'percent' ? 'percent' : 'amount',
             expenseValue: parsed.pricingInput.expenseValue ?? 0,
           };

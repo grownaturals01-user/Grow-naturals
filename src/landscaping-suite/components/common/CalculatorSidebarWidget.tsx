@@ -238,7 +238,7 @@ export const CalculatorSidebarWidget: React.FC = () => {
                       }}
                       className="px-4 py-2 rounded-full bg-[#F7F3EC] hover:bg-[#EFE9DF] border border-[#E6DFD3] text-xs font-bold text-[#3B423D] transition-colors cursor-pointer"
                     >
-                      Reset Example
+                      Reset Calculator
                     </button>
 
                     <div className="flex items-center gap-2.5 flex-wrap">

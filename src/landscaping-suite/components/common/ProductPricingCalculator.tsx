@@ -652,7 +652,7 @@ export const ProductPricingCalculatorPanel: React.FC<ProductPricingCalculatorPan
             className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#FCF3E1] hover:bg-[#FAF0DA] border border-[#F3E5C8] text-xs font-bold text-[#5E4A2C] cursor-pointer whitespace-nowrap transition-colors"
           >
             <RotateCcw className="w-3 h-3" />
-            <span>Reset ₹300 Example</span>
+            <span>Reset Calculator</span>
           </button>
         </div>
       )}

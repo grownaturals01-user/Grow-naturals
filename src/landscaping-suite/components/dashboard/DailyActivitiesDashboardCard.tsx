@@ -166,140 +166,10 @@ const STATUS_BADGE_CLASS: Record<DailyActivityStatus, string> = {
 };
 
 const buildInitialCustomActivities = (
-  projects: LandscapingProject[],
-  todayStr: string
+  _projects: LandscapingProject[],
+  _todayStr: string
 ): DailyActivityItem[] => {
-  const yesterdayStr = addDaysToDateStr(todayStr, -1);
-  const twoDaysAgoStr = addDaysToDateStr(todayStr, -2);
-  const converted = projects.filter((p) => p.isConvertedToProject && p.recordType !== 'enquiry');
-  const enquiries = projects.filter((p) => !p.isConvertedToProject);
-
-  const p1 = converted[0] || projects[0];
-  const p2 = converted[1] || p1;
-  const p3 = converted[2] || p1;
-  const p4 = converted[4] || converted[3] || p1;
-  const enq1 = enquiries[0] || p1;
-
-  if (!p1) return [];
-
-  const getProjCode = (p: LandscapingProject) => p.convertedProjectId || p.enquiryId || p.code;
-
-  return [
-    {
-      id: 'act-seed-1',
-      projectId: p1.id,
-      projectCode: getProjCode(p1),
-      projectName: p1.title,
-      category: 'labour_attendance',
-      title: 'Morning Labour Muster & Crew Briefing',
-      details: 'Verify 4 skilled + 6 unskilled crew attendance and safety gear check-in',
-      assignedPerson: p1.step4Planning?.supervisorName || 'Karthik Raja',
-      scheduledDate: todayStr,
-      time: '08:30 AM',
-      priority: 'High',
-      status: 'Completed',
-      sourceType: 'manual',
-      sourceStep: 'daily_operations',
-    },
-    {
-      id: 'act-seed-2',
-      projectId: p2.id,
-      projectCode: getProjCode(p2),
-      projectName: p2.title,
-      category: 'material_delivery',
-      title: 'Receive Living Wall Frames & Drip Kit',
-      details: 'Inspect 120 sq.ft vertical green wall modules and micro-drip timer delivery',
-      assignedPerson: p2.step4Planning?.supervisorName || 'M. Saravanan',
-      scheduledDate: yesterdayStr,
-      time: '10:00 AM',
-      priority: 'High',
-      status: 'Overdue',
-      carriedForwardFrom: yesterdayStr,
-      sourceType: 'manual',
-      sourceStep: 'advance_planning',
-    },
-    {
-      id: 'act-seed-3',
-      projectId: enq1.id,
-      projectCode: getProjCode(enq1),
-      projectName: enq1.title,
-      category: 'site_visit',
-      title: 'Site Soil Slope & Borewell TDS Check',
-      details: 'On-site laser measurement & client design walkthrough at property courtyard',
-      assignedPerson: enq1.step4Planning?.supervisorName || 'Karthik Raja',
-      scheduledDate: todayStr,
-      time: '11:00 AM',
-      priority: 'High',
-      status: 'In Progress',
-      sourceType: 'manual',
-      sourceStep: 'site_visit',
-    },
-    {
-      id: 'act-seed-4',
-      projectId: p1.id,
-      projectCode: getProjCode(p1),
-      projectName: p1.title,
-      category: 'purchase',
-      title: 'Purchase Organic Vermicompost & Planter Pots',
-      details: 'Procure 25 bags vermicompost + 18 ceramic planters from nursery supplier',
-      assignedPerson: 'V. Durairaj',
-      scheduledDate: todayStr,
-      time: '12:30 PM',
-      priority: 'Medium',
-      status: 'Pending',
-      sourceType: 'manual',
-      sourceStep: 'daily_operations',
-    },
-    {
-      id: 'act-seed-5',
-      projectId: p3.id,
-      projectCode: getProjCode(p3),
-      projectName: p3.title,
-      category: 'follow_up',
-      title: 'Civil Slab Inspection Clearance Call',
-      details: 'Confirm structural waterproofing approval with client to resume terrace setup',
-      assignedPerson: p3.step4Planning?.supervisorName || 'Karthik Raja',
-      scheduledDate: twoDaysAgoStr,
-      time: '02:00 PM',
-      priority: 'High',
-      status: 'Overdue',
-      carriedForwardFrom: twoDaysAgoStr,
-      sourceType: 'manual',
-      sourceStep: 'site_notes',
-    },
-    {
-      id: 'act-seed-6',
-      projectId: p4.id,
-      projectCode: getProjCode(p4),
-      projectName: p4.title,
-      category: 'customer_payment',
-      title: 'Collect Milestone Stage Part Payment',
-      details: 'Follow up with accounts for scheduled 40% turfing & irrigation payment tranche',
-      assignedPerson: 'Arvind / Accounts',
-      scheduledDate: todayStr,
-      time: '03:30 PM',
-      priority: 'Medium',
-      status: 'Pending',
-      sourceType: 'manual',
-      sourceStep: 'extra_work',
-    },
-    {
-      id: 'act-seed-7',
-      projectId: p1.id,
-      projectCode: getProjCode(p1),
-      projectName: p1.title,
-      category: 'supervisor_update',
-      title: 'Submit Evening Turf Compaction & Photo Log',
-      details: 'Upload before/during site photos and daily petty cash summary',
-      assignedPerson: p1.step4Planning?.supervisorName || 'Karthik Raja',
-      scheduledDate: todayStr,
-      time: '05:30 PM',
-      priority: 'Low',
-      status: 'Pending',
-      sourceType: 'manual',
-      sourceStep: 'phase_photos',
-    },
-  ];
+  return [];
 };
 
 interface DailyActivitiesDashboardCardProps {
@@ -328,21 +198,30 @@ export const DailyActivitiesDashboardCard: React.FC<DailyActivitiesDashboardCard
   // Persistent custom activities with automatic carry-forward for unfinished tasks from prior dates
   const [customActivities, setCustomActivities] = useState<DailyActivityItem[]>(() => {
     try {
+      const PURGE_SEED_KEY = 'terraflow_purge_seed_activities_v4';
+      if (!localStorage.getItem(PURGE_SEED_KEY)) {
+        localStorage.removeItem(CUSTOM_ACTIVITIES_STORAGE_KEY);
+        localStorage.removeItem(ACTIVITY_OVERRIDES_STORAGE_KEY);
+        localStorage.setItem(PURGE_SEED_KEY, 'true');
+        return [];
+      }
       const saved = localStorage.getItem(CUSTOM_ACTIVITIES_STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed)) {
-          return parsed.map((item: DailyActivityItem) => {
-            if (item.status !== 'Completed' && item.scheduledDate < todayStr) {
-              return {
-                ...item,
-                carriedForwardFrom: item.carriedForwardFrom || item.scheduledDate,
-                scheduledDate: todayStr,
-                status: 'Overdue' as DailyActivityStatus,
-              };
-            }
-            return item;
-          });
+          return parsed
+            .filter((item: DailyActivityItem) => !item.id?.startsWith('act-seed-'))
+            .map((item: DailyActivityItem) => {
+              if (item.status !== 'Completed' && item.scheduledDate < todayStr) {
+                return {
+                  ...item,
+                  carriedForwardFrom: item.carriedForwardFrom || item.scheduledDate,
+                  scheduledDate: todayStr,
+                  status: 'Overdue' as DailyActivityStatus,
+                };
+              }
+              return item;
+            });
         }
       }
     } catch {
