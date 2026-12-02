@@ -255,6 +255,7 @@ export const all_routes = {
   emailreply: "/email-replay",
   todolist: "/todo-list",
   projects: "/projects",
+  expensetracker: "/expense-tracker",
   projectnew: "/projects/new",
   projectdetail: "/projects/:id",
   searchlist: "/search-list",

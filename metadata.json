@@ -1,0 +1,8 @@
+{
+  "name": "24-nov-Daily Project Operations \u0026 Expense Register",
+  "description": "Live multi-site ledger of daily worker attendance, wages, supervisor shares, materials, and petty cash for landscaping and nursery project operations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

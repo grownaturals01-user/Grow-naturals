@@ -40,6 +40,7 @@ import variantAttributesRouter from './routes/variantAttributes.js';
 import aiRouter from './routes/ai.js';
 import callLogsRouter from './routes/callLogs.js';
 import workspaceStateRouter from './routes/workspaceState.js';
+import expenseTrackerRouter from './routes/expenseTracker.js';
 import mapsRouter from './routes/maps.js';
 import resourcesRouter from './routes/resources.js';
 
@@ -102,6 +103,7 @@ app.use('/api/variant-attributes', variantAttributesRouter);
 app.use('/api/ai', aiRouter);
 app.use('/api/call-logs', callLogsRouter);
 app.use('/api/workspace-state', workspaceStateRouter);
+app.use('/api/expense-tracker', expenseTrackerRouter);
 app.use('/api/maps', mapsRouter);
 app.use('/api/resources', resourcesRouter);
 

@@ -1,0 +1,56 @@
+{
+  "id": "/",
+  "name": "Grow Naturals - Finance & Cash Flow",
+  "short_name": "Grow Naturals",
+  "description": "Grow Naturals Finance & Cash Flow manager tracking operations, wages, material costs, petty cash, bank accounts & loans.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#faf7f2",
+  "theme_color": "#1e1e24",
+  "categories": ["finance", "productivity", "utilities"],
+  "icons": [
+    {
+      "src": "/assets/aistudio/image_30732850.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/aistudio/image_30732850.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/aistudio/image_30732850.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Quick Add Expense",
+      "short_name": "+ Expense",
+      "description": "Log an expense in 2 seconds",
+      "url": "/?action=quick_expense",
+      "icons": [{ "src": "/assets/aistudio/image_30732850.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "Bank Balances",
+      "short_name": "Banks",
+      "description": "Check cleared bank balances",
+      "url": "/?tab=bank-accounts",
+      "icons": [{ "src": "/assets/aistudio/image_30732850.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "Gold Loans",
+      "short_name": "Gold Loans",
+      "description": "View active gold pledge schemes",
+      "url": "/?tab=loans",
+      "icons": [{ "src": "/assets/aistudio/image_30732850.png", "sizes": "96x96" }]
+    }
+  ]
+}

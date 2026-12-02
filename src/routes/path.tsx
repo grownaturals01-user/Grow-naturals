@@ -443,6 +443,7 @@ const TodoList = lazy(
 const PagesList = lazy(() => import("../features/content/pages"));
 const AllBlogs = lazy(() => import("../features/content/blog/allBlogs"));
 const ProjectsModule = lazy(() => import("../pages/ProjectsModule"));
+const ExpenseTrackerModule = lazy(() => import("../pages/ExpenseTrackerModule"));
 const ProjectsList = lazy(() => import("../pages/ProjectsList"));
 const ProjectNew = lazy(() => import("../pages/ProjectNew"));
 const ProjectDetail = lazy(() => import("../pages/ProjectDetail"));
@@ -1650,6 +1651,12 @@ export const authRoutes = [
     path: routes.projects,
     name: "projects",
     element: <ProjectsModule />,
+    route: Route,
+  },
+  {
+    path: routes.expensetracker,
+    name: "expense-tracker",
+    element: <ExpenseTrackerModule />,
     route: Route,
   },
   {

@@ -527,3 +527,13 @@ CREATE TABLE IF NOT EXISTS workspace_states (
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS idx_workspace_states_biz ON workspace_states(business_id);
+
+-- 31. Expense Tracker State (Full Expense Register State Sync)
+CREATE TABLE IF NOT EXISTS expense_tracker_states (
+  id VARCHAR(64) PRIMARY KEY,
+  business_id VARCHAR(64) DEFAULT 'grow-naturals' REFERENCES businesses(id),
+  state JSONB NOT NULL DEFAULT '{}'::jsonb,
+  saved_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_expense_tracker_states_biz ON expense_tracker_states(business_id);

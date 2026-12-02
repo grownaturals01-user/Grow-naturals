@@ -31,6 +31,7 @@ export default defineConfig({
         '**/GN-project/**',
         '**/data/**',
         '**/grownaturalsprojectmodule/**',
+        '**/expense-register/**',
         '**/src/landscaping-suite/**',
       ],
     },

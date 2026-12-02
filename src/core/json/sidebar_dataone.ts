@@ -71,6 +71,13 @@ export const SidebarData1 = [
         route: "/projects",
         subRoutes: [],
       },
+      {
+        tittle: "Expense Tracker",
+        hasSubRoute: false,
+        showSubRoute: false,
+        route: "/expense-tracker",
+        subRoutes: [],
+      },
     ],
   },
   {

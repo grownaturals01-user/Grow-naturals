@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body {
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: #faf7f2;
+    color: #262422;
+  }
+}
+
+/* Custom rounded pastel scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #d8c2b8;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #c5aba0;
+}
+
+/* Polished global dropdown (select) styling matching Quick Add style */
+select {
+  appearance: none;
+  border-radius: 0.75rem;
+  background-color: #ffffff;
+  border: 1px solid #ece5db;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2378716c' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1rem 1rem;
+  padding-right: 2.25rem !important;
+  cursor: pointer;
+  transition: all 0.15s ease-in-out;
+}
+
+select:hover {
+  border-color: #d6cbbf;
+}
+
+select:focus {
+  outline: none;
+  border-color: #1e1e24 !important;
+  box-shadow: 0 0 0 1px #1e1e24 !important;
+}
+
+select option {
+  background-color: #ffffff;
+  color: #262422;
+  font-weight: 600;
+  padding: 0.5rem 0.75rem;
+}
+
+select option:checked {
+  background-color: #fae4be;
+  color: #3c2a1d;
+  font-weight: 700;
+}
+

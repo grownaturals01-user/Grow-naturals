@@ -78,6 +78,13 @@ export const SidebarData = [
         showSubRoute: false,
         submenu: false,
       },
+      {
+        label: "Expense Tracker",
+        link: "/expense-tracker",
+        icon: "wallet",
+        showSubRoute: false,
+        submenu: false,
+      },
     ],
   },
   {
