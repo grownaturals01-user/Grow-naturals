@@ -78,7 +78,7 @@ export const IncomeView: React.FC = () => {
             <div>
               <div className={`text-xs font-semibold ${PASTEL_KPI_THEMES.cream.title}`}>Primary Salary</div>
               <div className={`text-2xl font-black tracking-tight tabular-nums ${PASTEL_KPI_THEMES.cream.value}`}>
-                {formatRupee(categoryTotals['Salary'] || 120000)}
+                {formatRupee(categoryTotals['Salary'] || 0)}
               </div>
               <div className={`text-[11px] font-medium mt-0.5 ${PASTEL_KPI_THEMES.cream.sub}`}>
                 Corporate payroll direct NEFT
@@ -96,7 +96,7 @@ export const IncomeView: React.FC = () => {
             <div>
               <div className={`text-xs font-semibold ${PASTEL_KPI_THEMES.sky.title}`}>Consulting &amp; Yields</div>
               <div className={`text-2xl font-black tracking-tight tabular-nums ${PASTEL_KPI_THEMES.sky.value}`}>
-                {formatRupee(categoryTotals['Business'] || categoryTotals['Freelance'] || 35000)}
+                {formatRupee((categoryTotals['Business'] || 0) + (categoryTotals['Freelance'] || 0))}
               </div>
               <div className={`text-[11px] font-medium mt-0.5 ${PASTEL_KPI_THEMES.sky.sub}`}>
                 Advisory services &amp; dividend payouts

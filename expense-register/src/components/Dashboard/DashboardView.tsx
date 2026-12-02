@@ -147,7 +147,7 @@ export const DashboardView: React.FC = () => {
     },
     {
       key: 'income',
-      title: 'Total Income (Oct)',
+      title: `Total Income (${new Date().toLocaleString('en-US', { month: 'short' })})`,
       value: formatRupee(currentMonthIncome),
       sub: 'Salary & business returns',
       icon: ArrowUpRight,
@@ -156,7 +156,7 @@ export const DashboardView: React.FC = () => {
     },
     {
       key: 'expenses',
-      title: 'Total Expenses (Oct)',
+      title: `Total Expenses (${new Date().toLocaleString('en-US', { month: 'short' })})`,
       value: formatRupee(currentMonthExpenses),
       sub: 'Excludes loan principal',
       icon: ArrowDownLeft,

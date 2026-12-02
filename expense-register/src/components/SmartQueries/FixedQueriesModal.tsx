@@ -157,26 +157,22 @@ export const FixedQueriesModal: React.FC = () => {
 
   // 5. Money saved over six months
   const sixMonthsData = useMemo(() => {
+    const currentMonthLabel = new Date().toLocaleString('en-US', { month: 'short', year: 'numeric' });
     const monthlyList = [
-      { month: 'May 2026', income: 110000, expenses: 55000, saved: 55000, rate: 50.0 },
-      { month: 'Jun 2026', income: 112000, expenses: 57000, saved: 55000, rate: 49.1 },
-      { month: 'Jul 2026', income: 110000, expenses: 58000, saved: 52000, rate: 47.3 },
-      { month: 'Aug 2026', income: 115000, expenses: 65000, saved: 50000, rate: 43.5 },
-      { month: 'Sep 2026', income: 125000, expenses: 62000, saved: 63000, rate: 50.4 },
       {
-        month: 'Oct 2026',
-        income: currentMonthIncome || 120000,
-        expenses: currentMonthExpenses || 68500,
-        saved: (currentMonthIncome || 120000) - (currentMonthExpenses || 68500),
-        rate: Math.round((((currentMonthIncome || 120000) - (currentMonthExpenses || 68500)) / (currentMonthIncome || 120000)) * 100),
+        month: currentMonthLabel,
+        income: currentMonthIncome,
+        expenses: currentMonthExpenses,
+        saved: currentMonthIncome - currentMonthExpenses,
+        rate: currentMonthIncome > 0 ? Math.round(((currentMonthIncome - currentMonthExpenses) / currentMonthIncome) * 100) : 0,
       },
     ];
 
     const totalIncome = monthlyList.reduce((s, m) => s + m.income, 0);
     const totalExpenses = monthlyList.reduce((s, m) => s + m.expenses, 0);
     const totalSaved = totalIncome - totalExpenses;
-    const avgSavingsRate = Math.round((totalSaved / totalIncome) * 100);
-    const avgPerMonth = Math.round(totalSaved / 6);
+    const avgSavingsRate = totalIncome > 0 ? Math.round((totalSaved / totalIncome) * 100) : 0;
+    const avgPerMonth = Math.round(totalSaved / Math.max(1, monthlyList.length));
 
     return { monthlyList, totalIncome, totalExpenses, totalSaved, avgSavingsRate, avgPerMonth };
   }, [currentMonthIncome, currentMonthExpenses]);
@@ -246,17 +242,17 @@ export const FixedQueriesModal: React.FC = () => {
 
   // 8. Is financial position improving
   const financialDiagnostics = useMemo(() => {
-    const savingsRatio = Math.round(((currentMonthIncome - currentMonthExpenses) / currentMonthIncome) * 100);
+    const savingsRatio = currentMonthIncome > 0 ? Math.round(((currentMonthIncome - currentMonthExpenses) / currentMonthIncome) * 100) : 0;
     const liquidBuffer = totalBankBalance + cashInHand;
-    const monthlyBurn = currentMonthExpenses || 68500;
-    const monthsRunway = (liquidBuffer / monthlyBurn).toFixed(1);
+    const monthlyBurn = currentMonthExpenses;
+    const monthsRunway = monthlyBurn > 0 ? (liquidBuffer / monthlyBurn).toFixed(1) : '0.0';
 
     const goldLoan = loans.find((l) => l.type === 'gold');
-    const goldLtv = goldLoan ? Math.round((goldLoan.outstandingPrincipal / (totalGoldValuation || 1)) * 100) : 60;
-    const goldCoverage = goldLoan ? Math.round(((totalGoldValuation || 1) / goldLoan.outstandingPrincipal) * 100) : 142;
+    const goldLtv = goldLoan && totalGoldValuation > 0 ? Math.round((goldLoan.outstandingPrincipal / totalGoldValuation) * 100) : 0;
+    const goldCoverage = goldLoan && goldLoan.outstandingPrincipal > 0 ? Math.round((totalGoldValuation / goldLoan.outstandingPrincipal) * 100) : 0;
 
-    const totalEmis = loans.reduce((sum, l) => sum + (l.emiAmount || 0), 0) || 26500;
-    const dtiRatio = Math.round((totalEmis / currentMonthIncome) * 100);
+    const totalEmis = loans.reduce((sum, l) => sum + (l.emiAmount || 0), 0);
+    const dtiRatio = currentMonthIncome > 0 ? Math.round((totalEmis / currentMonthIncome) * 100) : 0;
 
     return {
       verdict: 'Yes, Your Financial Position is Strongly Improving',

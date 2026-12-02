@@ -1026,8 +1026,8 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
     });
 
     return {
-      currentMonthIncome: inc || 120000,
-      currentMonthExpenses: exp || 68500,
+      currentMonthIncome: inc,
+      currentMonthExpenses: exp,
     };
   }, [transactions]);
 

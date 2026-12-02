@@ -81,7 +81,7 @@ export const ReportsView: React.FC = () => {
   }, 0);
 
   const salaryTx = transactions.find((t) => t.category === 'Salary');
-  const monthlySalaryEst = salaryTx?.amount || 120000;
+  const monthlySalaryEst = salaryTx?.amount || 0;
   const projectedIncome =
     forecastHorizon === 7 ? 0 : forecastHorizon === 30 ? monthlySalaryEst : monthlySalaryEst * 3;
 
